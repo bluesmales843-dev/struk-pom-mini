@@ -27,9 +27,19 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 .bawah{position:fixed;bottom:0;left:0;right:0;padding:12px 16px;background:#ffffffee;border-top:1px solid #e2e8f0}
 #cetak,#simpan{display:block;width:100%;max-width:408px;margin:auto;padding:16px;font-size:18px;color:#fff;background:linear-gradient(135deg,#4f46e5,#0ea5e9)}
 .sek{display:block;width:100%;margin-top:12px;padding:14px;font-size:16px;background:#eef2ff;color:#4338ca}
+.besar{font-size:32px;font-weight:800;margin:8px 0 0}
+.gulir{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}
+.tbl th,.tbl td{padding:8px 4px;border-bottom:1px solid #e2e8f0;text-align:left;white-space:nowrap}
+.tbl td:nth-child(3),.tbl td:nth-child(4),.tbl th:nth-child(3),.tbl th:nth-child(4){text-align:right}
+.masuk{color:#15803d;font-weight:700}.keluar{color:#b91c1c;font-weight:700}
+.hapus{background:none;color:#94a3b8;font-size:14px;padding:2px 6px}
+.tbl2 td:nth-child(2),.tbl2 th:nth-child(2){text-align:right}
+#tbStok{left:16px}
 .catatan{margin:12px 0 0;font-size:12px;color:#64748b}
 </style></head><body>
 <header>
+<button type="button" id="tbStok" class="ikon" aria-label="Stok bensin">📦</button>
 <button type="button" id="back" class="ikon" aria-label="Kembali" hidden>←</button>
 <h1 id="judul">⛽ Struk Pom Mini</h1><p id="sub">Isi, cek, lalu cetak</p>
 <button type="button" id="gear" class="ikon" aria-label="Pengaturan usaha">⚙️</button>
@@ -57,6 +67,22 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <button type="button" id="cari" class="sek">🔍 Cari printer</button>
 <p class="catatan">Nyalakan printer dan Bluetooth HP, lalu ketuk Cari printer dan pilih printer Anda dari daftar. Pilihan diingat untuk cetak berikutnya.</p>
 </section>
+</div>
+<div id="vStok" hidden>
+<section><h2>Stok saat ini</h2>
+<p class="besar" id="sStok">0,00 L</p>
+<p class="catatan">Bensin keluar hari ini: <b id="sKeluar"></b></p>
+<button type="button" id="koreksi" class="sek">✏️ Atur stok saat ini</button></section>
+<section><h2>Pemasukan uang</h2>
+<p class="besar" id="pHari">Rp0</p><p class="catatan">Hari ini (dari struk yang dicetak)</p>
+<p class="catatan">Bulan ini: <b id="pBulan"></b> • Total: <b id="pTotal"></b></p></section>
+<section><h2>Tambah stok masuk</h2>
+<label>Jumlah (liter)<input id="masukL" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label>
+<button type="button" id="tambah" class="sek">➕ Tambah stok</button></section>
+<section><h2>Rekap harian</h2>
+<div class="gulir"><table class="tbl tbl2"><thead><tr><th>Tanggal</th><th>Liter keluar</th><th>Pemasukan</th></tr></thead><tbody id="rekap"></tbody></table></div></section>
+<section><h2>Riwayat stok</h2><p class="catatan">Bensin keluar tercatat otomatis setiap struk berhasil dicetak.</p>
+<div class="gulir"><table class="tbl"><thead><tr><th>Waktu</th><th>Jenis</th><th>Liter</th><th>Rp</th><th></th></tr></thead><tbody id="tbl"></tbody></table></div></section>
 </div>
 </main>
 <div class="bawah"><button id="cetak">🖨️ Cetak Struk</button><button id="simpan" hidden>💾 Simpan</button></div>
@@ -89,26 +115,31 @@ function tampil(){
   for(const k of ['nama','alamat','produk','harga'])try{localStorage.setItem(k,$(k).value)}catch(e){}
 }
 function layar(){
-  const p=location.hash==='#pengaturan';
-  $('vUtama').hidden=p;$('vSetting').hidden=!p;
-  $('cetak').hidden=p;$('simpan').hidden=!p;
-  $('gear').hidden=p;$('back').hidden=!p;
-  $('judul').textContent=p?'⚙️ Pengaturan usaha':'⛽ Struk Pom Mini';
-  $('sub').textContent=p?'Diisi sekali, tersimpan di HP':'Isi, cek, lalu cetak';
+  const v=location.hash==='#pengaturan'?'p':location.hash==='#stok'?'s':'u';
+  $('vUtama').hidden=v!=='u';$('vSetting').hidden=v!=='p';$('vStok').hidden=v!=='s';
+  $('cetak').hidden=v!=='u';$('simpan').hidden=v!=='p';
+  document.querySelector('.bawah').hidden=v==='s';
+  $('gear').hidden=v!=='u';$('tbStok').hidden=v!=='u';$('back').hidden=v==='u';
+  const J={u:['⛽ Struk Pom Mini','Isi, cek, lalu cetak'],p:['⚙️ Pengaturan usaha','Diisi sekali, tersimpan di HP'],s:['📦 Stok & pemasukan','Stok bensin dan uang masuk']};
+  $('judul').textContent=J[v][0];$('sub').textContent=J[v][1];
   window.scrollTo(0,0);
   tampil();
+  if(v==='s')renderStok();
 }
 for(const k of ['nama','alamat','produk','harga'])try{const v=localStorage.getItem(k);if(v!==null)$(k).value=v}catch(e){}
 if(!bersih($('nama').value)||!($('harga').value>0))history.replaceState(null,'','#pengaturan');
 window.addEventListener('hashchange',layar);
 document.addEventListener('input',tampil);
 $('gear').onclick=kePengaturan;
-$('back').onclick=$('simpan').onclick=()=>{
+const simpanPengaturan=()=>{
   if(!bersih($('nama').value))return alert('Isi nama usaha.');
   if(!($('harga').value>0))return alert('Isi harga per liter.');
   if(resmi(data()))return alert('Gunakan identitas usaha sendiri, bukan Pertamina/SPBU.');
   location.hash='';
 };
+$('simpan').onclick=simpanPengaturan;
+$('back').onclick=()=>location.hash==='#pengaturan'?simpanPengaturan():(location.hash='');
+$('tbStok').onclick=()=>{location.hash='#stok'};
 $('mode').addEventListener('change',()=>{$('jumlah').value='';$('cepat').style.display=$('mode').value==='rp'?'':'none';tampil()});
 document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{$('jumlah').value=b.dataset.n;tampil()});
 const SVC=['000018f0-0000-1000-8000-00805f9b34fb','0000ff00-0000-1000-8000-00805f9b34fb','0000ffe0-0000-1000-8000-00805f9b34fb','0000fff0-0000-1000-8000-00805f9b34fb','e7810a71-73ae-499d-8c15-faa9aef0c3f2','49535343-fe7d-4ae5-8fa9-9fafd205e455','0000ae30-0000-1000-8000-00805f9b34fb','0000fee7-0000-1000-8000-00805f9b34fb'];
@@ -156,17 +187,80 @@ $('cari').onclick=async()=>{
   try{pr=null;kar=null;await sambung(true)}
   catch(e){status(e.name==='NotFoundError'?'Tidak ada printer dipilih.':'Gagal: '+e.message)}
 };
+
+const LOG='stokLog';
+const muatLog=()=>{try{const a=JSON.parse(localStorage.getItem(LOG)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+const simpanLog=a=>{try{localStorage.setItem(LOG,JSON.stringify(a))}catch(e){alert('Gagal menyimpan data stok.')}};
+const lit=n=>n.toFixed(2).replace('.',',');
+function catat(j,l,rp,k){const a=muatLog();a.push({t:Date.now(),j,l:Math.round(l*100)/100,rp:Math.round(rp||0),k:k?1:0});simpanLog(a)}
+function catatKeluar(d){const h=hitung(d.mode,d.harga,d.jumlah);if(h)catat('out',h.liter,h.total)}
+const hitungStok=a=>a.reduce((s,x)=>s+(x.j==='in'?x.l:-x.l),0);
+function renderStok(){
+  const a=muatLog(), hari=new Date().toDateString();
+  let kl=0,kr=0;
+  for(const x of a)if(x.j==='out'&&new Date(x.t).toDateString()===hari){kl+=x.l;kr+=x.rp}
+  const st=hitungStok(a);
+  $('sStok').textContent=lit(st)+' L';
+  $('sStok').style.color=st<0?'#dc2626':'';
+  $('sKeluar').textContent=lit(kl)+' L • '+rupiah(kr);
+  const now=new Date();let bln=0,tot=0;const per={};
+  for(const x of a){
+    if(x.j!=='out'||x.k)continue;
+    const d=new Date(x.t);
+    tot+=x.rp;
+    if(d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear())bln+=x.rp;
+    const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    (per[key]=per[key]||{l:0,rp:0,d}).l+=x.l;per[key].rp+=x.rp;
+  }
+  $('pHari').textContent=rupiah(kr);$('pBulan').textContent=rupiah(bln);$('pTotal').textContent=rupiah(tot);
+  const rk=$('rekap');rk.textContent='';
+  const keys=Object.keys(per).sort().reverse().slice(0,31);
+  for(const key of keys){
+    const r=per[key],tr=document.createElement('tr');
+    for(const t of [r.d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}),lit(r.l),rupiah(r.rp)]){const td=document.createElement('td');td.textContent=t;tr.appendChild(td)}
+    rk.appendChild(tr);
+  }
+  if(!keys.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=3;td.textContent='Belum ada data.';tr.appendChild(td);rk.appendChild(tr)}
+  const tb=$('tbl');tb.textContent='';
+  for(let i=a.length-1,n=0;i>=0&&n<200;i--,n++){
+    const x=a[i],tr=document.createElement('tr');
+    const sel=(t,c)=>{const td=document.createElement('td');td.textContent=t;if(c)td.className=c;tr.appendChild(td);return td};
+    sel(new Date(x.t).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'}));
+    sel(x.k?'Koreksi '+(x.j==='in'?'+':'-'):(x.j==='in'?'Masuk':'Keluar'),x.j==='in'?'masuk':'keluar');
+    sel((x.j==='in'?'+':'-')+lit(x.l));
+    sel(x.rp>0?rupiah(x.rp):'-');
+    const td=document.createElement('td'),b=document.createElement('button');
+    b.type='button';b.className='hapus';b.textContent='✕';b.setAttribute('aria-label','Hapus baris');
+    b.onclick=()=>{if(confirm('Hapus baris ini?')){const b2=muatLog();b2.splice(i,1);simpanLog(b2);renderStok()}};
+    td.appendChild(b);tr.appendChild(td);tb.appendChild(tr);
+  }
+  if(!a.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='Belum ada data.';tr.appendChild(td);tb.appendChild(tr)}
+}
+$('tambah').onclick=()=>{
+  const l=+$('masukL').value;
+  if(!(l>0))return alert('Isi jumlah liter.');
+  catat('in',l,0);$('masukL').value='';renderStok();
+};
+$('koreksi').onclick=()=>{
+  const v=prompt('Stok sebenarnya sekarang (liter):');
+  if(v===null)return;
+  const target=parseFloat(String(v).replace(',','.'));
+  if(!isFinite(target)||target<0)return alert('Angka tidak valid.');
+  const diff=Math.round((target-hitungStok(muatLog()))*100)/100;
+  if(diff!==0)catat(diff>0?'in':'out',Math.abs(diff),0,true);
+  renderStok();
+};
 $('cetak').onclick=async()=>{
   const d=data(), t=susun(d,waktu());
   if(!bersih(d.nama)){alert('Isi nama usaha di Pengaturan.');return kePengaturan()}
   if(resmi(d))return alert('Gunakan identitas usaha sendiri.');
   if(!(d.harga>0)){alert('Isi harga per liter di Pengaturan.');return kePengaturan()}
   if(!t)return alert('Isi jumlah.');
-  try{await kirim(t)}
+  try{await kirim(t);catatKeluar(d)}
   catch(e){
     if(e.name==='NotFoundError')return;
     status('Gagal: '+e.message);
-    if(confirm('Cetak langsung gagal ('+e.message+'). Coba lewat aplikasi RawBT?'))lewatRawBT(t);
+    if(confirm('Cetak langsung gagal ('+e.message+'). Coba lewat aplikasi RawBT?')){lewatRawBT(t);catatKeluar(d)}
   }
 };
 if(navigator.bluetooth)sambung(false).catch(()=>{});
