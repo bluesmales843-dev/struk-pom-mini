@@ -4,12 +4,17 @@
 <title>Struk Pom Mini</title>
 <style>
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{font-family:system-ui,sans-serif;margin:0;background:#f1f4f9;color:#111827}
-header{background:linear-gradient(135deg,#4f46e5,#0ea5e9);color:#fff;padding:24px 20px 56px;text-align:center}
+header{position:relative;background:linear-gradient(135deg,#4f46e5,#0ea5e9);color:#fff;padding:24px 20px 56px;text-align:center}
 header h1{margin:0;font-size:24px}header p{margin:6px 0 0;opacity:.9;font-size:14px}
+.ikon{position:absolute;top:16px;width:42px;height:42px;background:#ffffff33;color:#fff;font-size:20px;line-height:1;padding:0}
+#gear{right:16px}#back{left:16px}
 main{max-width:440px;margin:-36px auto 0;padding:0 16px 100px}
 section{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 6px 20px #1e293b14}
 h2{font-size:15px;margin:0}
+.ringkas{margin:6px 0 0;font-size:12px;color:#64748b}
+.ringkas a{color:#4338ca;font-weight:600;text-decoration:none}
 label{display:block;margin-top:12px;font-size:13px;font-weight:600;color:#475569}
 input,select{width:100%;padding:13px;font-size:16px;margin-top:5px;border:1.5px solid #e2e8f0;border-radius:12px;background:#f8fafc;color:#111827}
 input:focus,select:focus{outline:0;border-color:#4f46e5;background:#fff;box-shadow:0 0 0 3px #4f46e533}
@@ -20,24 +25,35 @@ button:active{transform:scale(.97)}
 .cepat button{padding:11px 0;background:#eef2ff;color:#4338ca;font-size:14px}
 pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 8px;font-size:12px;width:fit-content;min-width:34ch;max-width:100%;margin:12px auto 0;overflow:auto}
 .bawah{position:fixed;bottom:0;left:0;right:0;padding:12px 16px;background:#ffffffee;border-top:1px solid #e2e8f0}
-#cetak{display:block;width:100%;max-width:408px;margin:auto;padding:16px;font-size:18px;color:#fff;background:linear-gradient(135deg,#4f46e5,#0ea5e9)}
+#cetak,#simpan{display:block;width:100%;max-width:408px;margin:auto;padding:16px;font-size:18px;color:#fff;background:linear-gradient(135deg,#4f46e5,#0ea5e9)}
+.catatan{margin:12px 0 0;font-size:12px;color:#64748b}
 </style></head><body>
-<header><h1>⛽ Struk Pom Mini</h1><p>Isi, cek, lalu cetak</p></header>
+<header>
+<button type="button" id="back" class="ikon" aria-label="Kembali" hidden>←</button>
+<h1 id="judul">⛽ Struk Pom Mini</h1><p id="sub">Isi, cek, lalu cetak</p>
+<button type="button" id="gear" class="ikon" aria-label="Pengaturan usaha">⚙️</button>
+</header>
 <main>
+<div id="vUtama">
 <section><h2>Transaksi</h2>
+<p class="ringkas" id="ringkas"></p>
 <label>Cara isi<select id="mode"><option value="rp">Nominal (Rp)</option><option value="l">Liter</option></select></label>
 <label>Jumlah<input id="jumlah" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label>
 <div class="cepat" id="cepat"><button type="button" data-n="10000">10rb</button><button type="button" data-n="20000">20rb</button><button type="button" data-n="30000">30rb</button><button type="button" data-n="50000">50rb</button></div>
 </section>
+<section><h2>Pratinjau struk</h2><pre id="lihat"></pre></section>
+</div>
+<div id="vSetting" hidden>
 <section><h2>Pengaturan usaha</h2>
 <label>Nama usaha<input id="nama" maxlength="32" placeholder="Nama warung Anda"></label>
 <label>Alamat / No. HP<input id="alamat" maxlength="64"></label>
 <label>Produk<input id="produk" maxlength="20" value="Bensin"></label>
 <label>Harga per liter (Rp)<input id="harga" type="number" min="0" inputmode="numeric"></label>
+<p class="catatan">Pengaturan ini tersimpan di HP, jadi cukup diisi sekali.</p>
 </section>
-<section><h2>Pratinjau struk</h2><pre id="lihat"></pre></section>
+</div>
 </main>
-<div class="bawah"><button id="cetak">🖨️ Cetak Struk</button></div>
+<div class="bawah"><button id="cetak">🖨️ Cetak Struk</button><button id="simpan" hidden>💾 Simpan</button></div>
 <script>
 const W=32, $=id=>document.getElementById(id);
 const rupiah=n=>'Rp'+Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
@@ -59,22 +75,44 @@ function susun(d,waktu){
 const data=()=>({nama:$('nama').value,alamat:$('alamat').value,produk:$('produk').value,mode:$('mode').value,harga:+$('harga').value,jumlah:+$('jumlah').value});
 const waktu=()=>new Date().toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'});
 const resmi=d=>/pertamina|spbu/i.test(d.nama+d.alamat);
+const kePengaturan=()=>{location.hash='#pengaturan'};
 function tampil(){
   const d=data();
   $('lihat').textContent=resmi(d)?'Gunakan identitas usaha sendiri, bukan Pertamina/SPBU.':susun(d,waktu())||'Isi harga dan jumlah.';
+  $('ringkas').innerHTML=(bersih(d.nama)||'Belum ada nama usaha')+' • '+(bersih(d.produk)||'-')+' • '+(d.harga>0?rupiah(d.harga)+'/L':'harga belum diisi')+' • <a href="#pengaturan">Ubah</a>';
   for(const k of ['nama','alamat','produk','harga'])try{localStorage.setItem(k,$(k).value)}catch(e){}
 }
+function layar(){
+  const p=location.hash==='#pengaturan';
+  $('vUtama').hidden=p;$('vSetting').hidden=!p;
+  $('cetak').hidden=p;$('simpan').hidden=!p;
+  $('gear').hidden=p;$('back').hidden=!p;
+  $('judul').textContent=p?'⚙️ Pengaturan usaha':'⛽ Struk Pom Mini';
+  $('sub').textContent=p?'Diisi sekali, tersimpan di HP':'Isi, cek, lalu cetak';
+  window.scrollTo(0,0);
+  tampil();
+}
 for(const k of ['nama','alamat','produk','harga'])try{const v=localStorage.getItem(k);if(v!==null)$(k).value=v}catch(e){}
+if(!bersih($('nama').value)||!($('harga').value>0))history.replaceState(null,'','#pengaturan');
+window.addEventListener('hashchange',layar);
 document.addEventListener('input',tampil);
+$('gear').onclick=kePengaturan;
+$('back').onclick=$('simpan').onclick=()=>{
+  if(!bersih($('nama').value))return alert('Isi nama usaha.');
+  if(!($('harga').value>0))return alert('Isi harga per liter.');
+  if(resmi(data()))return alert('Gunakan identitas usaha sendiri, bukan Pertamina/SPBU.');
+  location.hash='';
+};
 $('mode').addEventListener('change',()=>{$('jumlah').value='';$('cepat').style.display=$('mode').value==='rp'?'':'none';tampil()});
 document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{$('jumlah').value=b.dataset.n;tampil()});
 $('cetak').onclick=()=>{
   const d=data(), t=susun(d,waktu());
-  if(!bersih(d.nama))return alert('Isi nama usaha.');
+  if(!bersih(d.nama)){alert('Isi nama usaha di Pengaturan.');return kePengaturan()}
   if(resmi(d))return alert('Gunakan identitas usaha sendiri.');
-  if(!t)return alert('Isi harga dan jumlah.');
+  if(!(d.harga>0)){alert('Isi harga per liter di Pengaturan.');return kePengaturan()}
+  if(!t)return alert('Isi jumlah.');
   location.href='rawbt:base64,'+btoa('\x1b@'+t+'\n\n\n\n');
 };
-tampil();
+layar();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
