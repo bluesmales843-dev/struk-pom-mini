@@ -45,6 +45,17 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 .baris{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px}
 .baris span{flex:1}
 .tiga{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.tiga div{background:#f8fafc;border-radius:12px;padding:10px 4px;text-align:center}.tiga small{display:block;font-size:11px;color:#64748b;margin-bottom:2px}.tiga b{font-size:13px}
+.struk{background:#fff;max-width:330px;margin:14px auto 22px;padding:20px 18px 24px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45;color:#1e293b;border-top:6px solid #4f46e5;border-radius:10px 10px 0 0;box-shadow:0 6px 18px #1e293b22;position:relative}
+.struk::after{content:'';position:absolute;left:0;right:0;bottom:-10px;height:10px;background:linear-gradient(135deg,#fff 50%,transparent 50%) 0 0/14px 10px,linear-gradient(225deg,#fff 50%,transparent 50%) 0 0/14px 10px;filter:drop-shadow(0 3px 2px #1e293b18)}
+.struk .c{text-align:center}.struk .b{font-weight:700}
+.struk .jd{font-size:19px;font-weight:800;letter-spacing:.6px;color:#312e81;margin-bottom:2px}
+.struk .r{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.struk .r span:last-child{text-align:right;font-weight:600}
+.struk .g{border-top:1.5px dashed #cbd5e1;margin:10px 0}.struk .g2{border-top:3px double #94a3b8}
+.struk .tot{font-size:20px;font-weight:800;padding:9px 10px;margin:2px -6px;background:linear-gradient(135deg,#eef2ff,#e0f2fe);border-radius:10px;color:#312e81}
+.struk .lunas{display:table;margin:12px auto 4px;border:2.5px solid #15803d;color:#15803d;font-weight:800;letter-spacing:3px;padding:3px 16px;border-radius:8px;transform:rotate(-4deg)}
+.struk.pesan{text-align:center;color:#64748b;font-family:inherit;font-size:13px;border-top-color:#cbd5e1;border-radius:10px;box-shadow:none;border:1.5px dashed #cbd5e1;margin-bottom:0}
+.struk.pesan::after{display:none}
 .kecil{padding:8px 12px;background:#eef2ff;color:#4338ca;font-size:13px}
 </style></head><body>
 <header>
@@ -85,7 +96,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <div class="cepat" id="cepat"><button type="button" data-n="10000">10rb</button><button type="button" data-n="20000">20rb</button><button type="button" data-n="30000">30rb</button><button type="button" data-n="50000">50rb</button></div>
 </section>
 <p class="info" id="info"></p>
-<section><h2>Pratinjau struk</h2><pre id="lihat"></pre></section>
+<section><h2>Pratinjau struk</h2><div class="struk pesan" id="lihat"></div></section>
 </div>
 
 <div id="vBayar" hidden>
@@ -100,7 +111,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 </div>
 <p class="galat" id="bGalat"></p>
 </section>
-<section><h2>Pratinjau struk</h2><pre id="lihatBayar"></pre></section>
+<section><h2>Pratinjau struk</h2><div class="struk pesan" id="lihatBayar"></div></section>
 </div>
 
 <div id="vSetting" hidden>
@@ -144,8 +155,6 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <button type="button" id="eTambah" class="sek">➕ Catat pengeluaran</button></section>
 <section><h2>Rekap harian</h2>
 <div class="gulir"><table class="tbl tbl2"><thead><tr><th>Tanggal</th><th>Bensin keluar (L)</th><th>Uang masuk</th><th>Uang keluar</th></tr></thead><tbody id="rekap"></tbody></table></div></section>
-<section><h2>Riwayat pengeluaran</h2>
-<div class="gulir"><table class="tbl tbl4"><thead><tr><th>Waktu</th><th>Kategori</th><th>Rp</th><th></th></tr></thead><tbody id="tblKel"></tbody></table></div></section>
 <section><h2>Riwayat stok</h2><p class="catatan">Bensin keluar tercatat otomatis begitu tombol Bayar dan cetak ditekan.</p>
 <div class="gulir"><table class="tbl"><thead><tr><th>Waktu</th><th>Jenis</th><th>Liter</th><th></th></tr></thead><tbody id="tbl"></tbody></table></div></section>
 </div>
@@ -163,15 +172,58 @@ function hitung(mode,harga,jumlah){
   if(!(harga>0&&jumlah>0))return null;
   return mode==='rp'?{liter:jumlah/harga,total:jumlah}:{liter:jumlah,total:Math.round(jumlah*harga)};
 }
+function barisStruk(d,waktu){
+  const h=hitung(d.mode,d.harga,d.jumlah); if(!h)return null;
+  const R=[];
+  R.push({k:'c',t:bersih(d.nama),bold:1,big:1,cls:'jd'});
+  if(bersih(d.alamat))R.push({k:'c',t:bersih(d.alamat)});
+  R.push({k:'g',ch:'='});
+  R.push({k:'r',a:'Waktu',b:bersih(waktu)});
+  if(d.kasir)R.push({k:'r',a:'Kasir',b:bersih(d.kasir)});
+  R.push({k:'g',ch:'-'});
+  R.push({k:'r',a:'Produk',b:bersih(d.produk)});
+  R.push({k:'r',a:'Harga/L',b:rupiah(d.harga)});
+  R.push({k:'r',a:'Liter',b:lit(h.liter)+' L'});
+  R.push({k:'g',ch:'='});
+  R.push({k:'r',a:'TOTAL',b:rupiah(h.total),bold:1,big:1,cls:'tot'});
+  if(d.metode){
+    R.push({k:'g',ch:'-'});
+    if(d.metode==='Tunai'){R.push({k:'r',a:'Bayar',b:rupiah(d.bayar)});R.push({k:'r',a:'Kembali',b:rupiah(d.bayar-h.total)})}
+    else R.push({k:'r',a:'Bayar',b:'Transfer/QRIS'});
+    R.push({k:'c',t:'[ LUNAS ]',bold:1,cls:'lunas'});
+  }
+  R.push({k:'g',ch:'-'});
+  R.push({k:'c',t:'Terima kasih',bold:1});
+  R.push({k:'c',t:'Selamat jalan, hati-hati'});
+  return R;
+}
+// Teks cetak: huruf tebal (ESC E) dan tinggi ganda (GS !) untuk printer thermal
 function susun(d,waktu){
-  const h=hitung(d.mode,d.harga,d.jumlah); if(!h)return '';
-  const g='-'.repeat(W);
-  const ks=d.kasir?[baris('Kasir',bersih(d.kasir))]:[];
-  const by=d.metode?(d.metode==='Tunai'?[baris('Bayar',rupiah(d.bayar)),baris('Kembali',rupiah(d.bayar-h.total)),g]:[baris('Bayar','Transfer/QRIS'),g]):[];
-  return [...tengah(bersih(d.nama)),...tengah(bersih(d.alamat)),g,waktu,...ks,g,
-    baris('Produk',bersih(d.produk)),baris('Harga/L',rupiah(d.harga)),
-    baris('Liter',lit(h.liter)),g,
-    baris('TOTAL',rupiah(h.total)),g,...by,...tengah('Terima kasih')].join('\n');
+  const R=barisStruk(d,waktu); if(!R)return '';
+  const out=[];
+  for(const x of R){
+    const ls=x.k==='g'?[x.ch.repeat(W)]:x.k==='c'?tengah(x.t):[baris(x.a,x.b)];
+    const pre=(x.bold?'\x1bE\x01':'')+(x.big?'\x1d!\x01':''),post=(x.big?'\x1d!\x00':'')+(x.bold?'\x1bE\x00':'');
+    for(const l of ls)out.push(pre+l+post);
+  }
+  return out.join('\n');
+}
+function pasang(el,pesan,d,w){
+  el.textContent='';
+  const R=pesan?null:barisStruk(d,w);
+  if(!R){el.className='struk pesan';el.textContent=pesan||'Isi harga dan jumlah.';return}
+  el.className='struk';
+  for(const x of R){
+    const e=document.createElement('div');
+    if(x.k==='g')e.className='g'+(x.ch==='='?' g2':'');
+    else if(x.k==='c'){e.className='c '+(x.cls||'')+(x.bold?' b':'');e.textContent=x.t}
+    else{
+      e.className='r '+(x.cls||'')+(x.bold?' b':'');
+      const a=document.createElement('span'),c=document.createElement('span');
+      a.textContent=x.a;c.textContent=x.b;e.append(a,c);
+    }
+    el.appendChild(e);
+  }
 }
 let me=null;
 const data=()=>({nama:$('nama').value,alamat:$('alamat').value,produk:$('produk').value,mode:$('mode').value,harga:+$('harga').value,jumlah:+$('jumlah').value,kasir:me?me.nama:''});
@@ -192,7 +244,7 @@ const masukSebagai=u=>{try{localStorage.setItem(SK,u.id)}catch(e){}location.hash
 
 function tampil(){
   const d=data();
-  $('lihat').textContent=resmi(d)?'Gunakan identitas usaha sendiri, bukan Pertamina/SPBU.':susun(d,waktu())||'Isi harga dan jumlah.';
+  pasang($('lihat'),resmi(d)?'Gunakan identitas usaha sendiri, bukan Pertamina/SPBU.':null,d,waktu());
   $('ringkas').textContent=(bersih(d.nama)||'Belum ada nama usaha')+' • '+(bersih(d.produk)||'-')+' • '+(d.harga>0?rupiah(d.harga)+'/L':'harga belum diisi');
   for(const k of ['nama','alamat','produk','harga'])try{localStorage.setItem(k,$(k).value)}catch(e){}
   if(!$('vBayar').hidden)tampilBayar();
@@ -314,7 +366,7 @@ function renderKartu(){
   $('kKeluar').textContent=lit(k)+' L';$('kBersih').textContent=rupiah(m);
 }
 function renderKel(){
-  const a=muatKel(),tb=$('tblKel');tb.textContent='';
+  const tb=$('tblKel');if(!tb)return;const a=muatKel();tb.textContent='';
   for(let i=a.length-1,n=0;i>=0&&n<200;i--,n++){
     const x=a[i],tr=document.createElement('tr');
     const sel=t=>{const td=document.createElement('td');td.textContent=t;tr.appendChild(td);return td};
@@ -430,7 +482,7 @@ function tampilBayar(){
   $('bKembali').textContent=by>0?(kb>=0?rupiah(kb):'Kurang '+rupiah(-kb)):'-';
   $('bKembali').style.color=(by>0&&kb<0)?'#dc2626':'';
   const lengkap=!tunai||by>=h.total;
-  $('lihatBayar').textContent=susun(lengkap?{...d,metode,bayar:by}:d,waktu());
+  pasang($('lihatBayar'),null,lengkap?{...d,metode,bayar:by}:d,waktu());
 }
 $('bMetode').addEventListener('change',tampilBayar);
 document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{
