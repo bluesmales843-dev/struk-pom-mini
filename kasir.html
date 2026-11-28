@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest-kasir.json"><meta name="theme-color" content="#4f46e5">
+<title>Kasir Pom Mini</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{font-family:system-ui,sans-serif;margin:0;background:#f1f4f9;color:#111827}
+header{position:relative;background:linear-gradient(135deg,#4f46e5,#0ea5e9);color:#fff;padding:24px 20px 56px;text-align:center}
+header h1{margin:0;font-size:24px}header p{margin:6px 0 0;opacity:.9;font-size:14px}
+.ikon{position:absolute;top:16px;width:42px;height:42px;background:#ffffff33;color:#fff;font-size:20px;line-height:1;padding:0}
+#gear{right:16px}#back,#tbStok{left:16px}
+main{max-width:440px;margin:-36px auto 0;padding:0 16px 100px}
+section{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 6px 20px #1e293b14}
+h2{font-size:15px;margin:0}
+.ringkas{margin:6px 0 0;font-size:12px;color:#64748b}
+.ringkas a{color:#4338ca;font-weight:600;text-decoration:none}
+label{display:block;margin-top:12px;font-size:13px;font-weight:600;color:#475569}
+input,select{width:100%;padding:13px;font-size:16px;margin-top:5px;border:1.5px solid #e2e8f0;border-radius:12px;background:#f8fafc;color:#111827}
+input:focus,select:focus{outline:0;border-color:#4f46e5;background:#fff;box-shadow:0 0 0 3px #4f46e533}
+#jumlah,#bBayar{font-size:24px;font-weight:700}
+.cepat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+button{border:0;border-radius:12px;cursor:pointer;font-weight:700}
+button:active{transform:scale(.97)}
+.cepat button{padding:11px 0;background:#eef2ff;color:#4338ca;font-size:14px}
+pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 8px;font-size:12px;width:fit-content;min-width:34ch;max-width:100%;margin:12px auto 0;overflow:auto}
+.bawah{position:fixed;bottom:0;left:0;right:0;padding:12px 16px;background:#ffffffee;border-top:1px solid #e2e8f0}
+#cetak,#simpan,#bayarCetak,.utama{display:block;width:100%;max-width:408px;margin:auto;padding:16px;font-size:18px;color:#fff;background:linear-gradient(135deg,#4f46e5,#0ea5e9)}
+.utama{margin-top:14px}
+.sek{display:block;width:100%;margin-top:12px;padding:14px;font-size:16px;background:#eef2ff;color:#4338ca}
+.besar{font-size:32px;font-weight:800;margin:8px 0 0}
+.gulir{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}
+.tbl th,.tbl td{padding:8px 4px;border-bottom:1px solid #e2e8f0;text-align:left;white-space:nowrap}
+.tbl td:nth-child(3),.tbl td:nth-child(4),.tbl th:nth-child(3),.tbl th:nth-child(4){text-align:right}
+.tbl2 td:nth-child(2),.tbl2 th:nth-child(2){text-align:right}
+.masuk{color:#15803d;font-weight:700}.keluar{color:#b91c1c;font-weight:700}
+.hapus{background:none;color:#94a3b8;font-size:14px;padding:2px 6px}
+.catatan{margin:12px 0 0;font-size:12px;color:#64748b}
+.galat{color:#dc2626;font-size:13px;margin:8px 0 0;min-height:1em}
+.info{color:#15803d;font-size:13px;font-weight:600;margin:0 0 8px;min-height:1em}
+.baris{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px}
+.baris span{flex:1}
+.kecil{padding:8px 12px;background:#eef2ff;color:#4338ca;font-size:13px}
+
+#back{left:16px}
+</style></head><body>
+<header>
+<button type="button" id="back" class="ikon" aria-label="Kembali" hidden>←</button>
+<h1 id="judul">⛽ Kasir</h1><p id="sub">Isi, cek, lalu bayar</p>
+</header>
+<main>
+
+<div id="vLogin" hidden>
+<section id="secKosong" hidden><h2>Belum ada kasir</h2>
+<p class="catatan">Minta pemilik menambahkan akun kasir lewat aplikasi pemilik (Pengaturan → Pengguna), lalu buka ulang halaman ini.</p></section>
+<section id="secMasuk" hidden><h2>Masuk kasir</h2>
+<label>Kasir<select id="lUser"></select></label>
+<label>PIN<input id="lPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></label>
+<p class="galat" id="lGalat"></p>
+<button type="button" id="lMasuk" class="utama">Masuk</button>
+<p class="catatan">Setelah masuk, akun kasir tetap aktif di HP ini. Untuk mengganti kasir diperlukan PIN pemilik.</p>
+</section>
+</div>
+
+<div id="vUtama" hidden>
+<section><h2>Transaksi</h2>
+<p class="ringkas" id="akun"><span id="akunNama"></span> • <a href="#" id="ganti">Ganti kasir (PIN pemilik)</a></p>
+<p class="ringkas" id="ringkas"></p>
+<label>Cara isi<select id="mode"><option value="rp">Nominal (Rp)</option><option value="l">Liter</option></select></label>
+<label>Jumlah<input id="jumlah" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label>
+<div class="cepat" id="cepat"><button type="button" data-n="10000">10rb</button><button type="button" data-n="20000">20rb</button><button type="button" data-n="30000">30rb</button><button type="button" data-n="50000">50rb</button></div>
+</section>
+<p class="info" id="info"></p>
+<section><h2>Pratinjau struk</h2><pre id="lihat"></pre></section>
+<section><h2>Printer Bluetooth</h2>
+<p class="catatan" id="statusPr">Belum terhubung.</p>
+<button type="button" id="cari" class="sek">🔍 Cari printer</button></section>
+</div>
+
+<div id="vBayar" hidden>
+<section><h2>Pembayaran</h2>
+<p class="besar" id="bTotal">Rp0</p>
+<p class="catatan" id="bRinci"></p>
+<label>Metode<select id="bMetode"><option value="Tunai">Tunai</option><option value="Transfer">Transfer / QRIS</option></select></label>
+<div id="bTunai">
+<label>Uang diterima (Rp)<input id="bBayar" type="number" min="0" inputmode="numeric" placeholder="0"></label>
+<div class="cepat" id="bCepat"><button type="button" data-b="pas">Pas</button><button type="button" data-b="20000">20rb</button><button type="button" data-b="50000">50rb</button><button type="button" data-b="100000">100rb</button></div>
+<p class="catatan">Kembalian: <b id="bKembali">-</b></p>
+</div>
+<p class="galat" id="bGalat"></p>
+</section>
+<section><h2>Pratinjau struk</h2><pre id="lihatBayar"></pre></section>
+</div>
+
+</main>
+<div class="bawah"><button id="cetak" hidden>💳 Bayar</button><button id="bayarCetak" hidden>🖨️ Bayar dan cetak struk</button></div>
+<script>
+const W=32, $=id=>document.getElementById(id);
+const rupiah=n=>'Rp'+Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const bersih=s=>s.replace(/[^\x20-\x7e]/g,'').trim();
+const tengah=s=>(s.match(/.{1,32}/g)||[]).map(x=>' '.repeat(Math.floor((W-x.length)/2))+x);
+const baris=(a,b)=>a+' '.repeat(Math.max(1,W-a.length-b.length))+b;
+const lit=n=>n.toFixed(2).replace('.',',');
+function hitung(mode,harga,jumlah){
+  if(!(harga>0&&jumlah>0))return null;
+  return mode==='rp'?{liter:jumlah/harga,total:jumlah}:{liter:jumlah,total:Math.round(jumlah*harga)};
+}
+function susun(d,waktu){
+  const h=hitung(d.mode,d.harga,d.jumlah); if(!h)return '';
+  const g='-'.repeat(W);
+  const ks=d.kasir?[baris('Kasir',bersih(d.kasir))]:[];
+  const by=d.metode?(d.metode==='Tunai'?[baris('Bayar',rupiah(d.bayar)),baris('Kembali',rupiah(d.bayar-h.total)),g]:[baris('Bayar','Transfer/QRIS'),g]):[];
+  return [...tengah(bersih(d.nama)),...tengah(bersih(d.alamat)),g,waktu,...ks,g,
+    baris('Produk',bersih(d.produk)),baris('Harga/L',rupiah(d.harga)),
+    baris('Liter',lit(h.liter)),g,
+    baris('TOTAL',rupiah(h.total)),g,...by,...tengah('Terima kasih')].join('\n');
+}
+// Pengaturan usaha dibaca langsung dari data pemilik (satu alamat/origin yang sama)
+const ambil=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
+let me=null;
+const data=()=>({nama:ambil('nama'),alamat:ambil('alamat'),produk:ambil('produk')||'Bensin',mode:$('mode').value,harga:+ambil('harga'),jumlah:+$('jumlah').value,kasir:me?me.nama:''});
+const waktu=()=>new Date().toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'});
+const resmi=d=>/pertamina|spbu/i.test(d.nama+d.alamat);
+const usahaOk=d=>!!bersih(d.nama)&&d.harga>0&&!resmi(d);
+
+const UK='pengguna',SK='sesiKasir';
+const muatU=()=>{try{const a=JSON.parse(localStorage.getItem(UK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function hash(pin,salt){return hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+pin)))}
+function sesi(){try{const id=localStorage.getItem(SK);return muatU().find(u=>u.id===id&&u.role==='kasir')||null}catch(e){return null}}
+
+let lastV='';
+function tampil(){
+  const d=data();
+  $('lihat').textContent=!usahaOk(d)?'Pengaturan usaha belum lengkap. Hubungi pemilik.':(susun(d,waktu())||'Isi jumlah.');
+  $('ringkas').textContent=(bersih(d.nama)||'Belum ada nama usaha')+' • '+(bersih(d.produk)||'-')+' • '+(d.harga>0?rupiah(d.harga)+'/L':'harga belum diisi');
+  if(!$('vBayar').hidden)tampilBayar();
+}
+function siapBayar(){const d=data();return !!hitung(d.mode,d.harga,d.jumlah)&&usahaOk(d)}
+function layar(){
+  me=sesi();
+  let v=!me?'l':(location.hash==='#bayar'?'b':'u');
+  if(v==='b'&&!siapBayar()){v='u';history.replaceState(null,'',location.pathname+location.search)}
+  $('vLogin').hidden=v!=='l';$('vUtama').hidden=v!=='u';$('vBayar').hidden=v!=='b';
+  $('cetak').hidden=v!=='u';$('bayarCetak').hidden=v!=='b';
+  document.querySelector('.bawah').hidden=(v==='l');
+  $('back').hidden=v!=='b';
+  const J={u:['⛽ Kasir','Isi, cek, lalu bayar'],b:['💳 Pembayaran','Terima uang, lalu cetak'],l:['⛽ Kasir','Masuk untuk melanjutkan']};
+  $('judul').textContent=J[v][0];$('sub').textContent=J[v][1];
+  if(v==='l'){
+    const ks=muatU().filter(u=>u.role==='kasir');
+    $('secKosong').hidden=ks.length>0;$('secMasuk').hidden=ks.length===0;
+    const sel=$('lUser'),cur=sel.value;sel.textContent='';
+    for(const u of ks){const o=document.createElement('option');o.value=u.id;o.textContent=u.nama;sel.appendChild(o)}
+    if(cur)sel.value=cur;
+  }
+  if(me)$('akunNama').textContent='Kasir: '+me.nama;
+  if(v!==lastV)window.scrollTo(0,0);
+  lastV=v;
+  tampil();
+  if(v==='b')tampilBayar();
+}
+window.addEventListener('hashchange',layar);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)layar()});
+document.addEventListener('input',tampil);
+
+let gagal=0,kunci=0;
+async function cekPin(daftar,p){
+  if(!(window.crypto&&crypto.subtle))return null;
+  for(const u of daftar)if(await hash(p,u.salt)===u.h)return u;
+  return null;
+}
+$('lMasuk').onclick=async()=>{
+  if(Date.now()<kunci)return $('lGalat').textContent='Terlalu banyak percobaan. Tunggu '+Math.ceil((kunci-Date.now())/1000)+' detik.';
+  const u=muatU().find(x=>x.id===$('lUser').value&&x.role==='kasir');if(!u)return;
+  const p=$('lPin').value;$('lPin').value='';
+  if(await hash(p,u.salt)===u.h){
+    gagal=0;$('lGalat').textContent='';
+    try{localStorage.setItem(SK,u.id)}catch(e){}
+    location.hash='';layar();
+  }else{gagal++;if(gagal>=5){kunci=Date.now()+30000;gagal=0}$('lGalat').textContent='PIN salah.'}
+};
+$('lPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('lMasuk').click()});
+// Kasir tidak punya tombol keluar. Ganti kasir hanya dengan PIN pemilik.
+$('ganti').onclick=async e=>{
+  e.preventDefault();
+  if(Date.now()<kunci)return alert('Terlalu banyak percobaan. Coba lagi nanti.');
+  const p=prompt('PIN pemilik untuk mengganti kasir:');if(p===null)return;
+  const ok=await cekPin(muatU().filter(u=>u.role==='pemilik'),p);
+  if(!ok){gagal++;if(gagal>=5){kunci=Date.now()+30000;gagal=0}return alert('PIN pemilik salah.')}
+  gagal=0;try{localStorage.removeItem(SK)}catch(x){}
+  location.hash='';layar();
+};
+
+$('back').onclick=()=>{trx=null;location.hash=''};
+$('mode').addEventListener('change',()=>{$('jumlah').value='';$('cepat').style.display=$('mode').value==='rp'?'':'none';tampil()});
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{$('jumlah').value=b.dataset.n;tampil()});
+
+const LOG='stokLog';
+const muatLog=()=>{try{const a=JSON.parse(localStorage.getItem(LOG)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+const simpanLog=a=>{try{localStorage.setItem(LOG,JSON.stringify(a))}catch(e){alert('Gagal menyimpan data stok.')}};
+function catat(j,l,rp,k,ex){const a=muatLog();a.push({t:Date.now(),j,l:Math.round(l*100)/100,rp:Math.round(rp||0),k:k?1:0,...(ex||{})});simpanLog(a)}
+function catatKeluar(d){const h=hitung(d.mode,d.harga,d.jumlah);if(h)catat('out',h.liter,h.total,0,{m:d.metode||'',by:Math.round(d.bayar||0),u:d.kasir||''})}
+
+function tampilBayar(){
+  const d=data(),h=hitung(d.mode,d.harga,d.jumlah);if(!h)return;
+  const metode=$('bMetode').value,tunai=metode==='Tunai',by=+$('bBayar').value,kb=by-h.total;
+  $('bTunai').hidden=!tunai;
+  $('bTotal').textContent=rupiah(h.total);
+  $('bRinci').textContent=lit(h.liter)+' L × '+rupiah(d.harga);
+  $('bKembali').textContent=by>0?(kb>=0?rupiah(kb):'Kurang '+rupiah(-kb)):'-';
+  $('bKembali').style.color=(by>0&&kb<0)?'#dc2626':'';
+  const lengkap=!tunai||by>=h.total;
+  $('lihatBayar').textContent=susun(lengkap?{...d,metode,bayar:by}:d,waktu());
+}
+$('bMetode').addEventListener('change',tampilBayar);
+document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{
+  const d=data(),h=hitung(d.mode,d.harga,d.jumlah);if(!h)return;
+  $('bBayar').value=b.dataset.b==='pas'?h.total:b.dataset.b;tampilBayar();
+});
+
+const SVC=['000018f0-0000-1000-8000-00805f9b34fb','0000ff00-0000-1000-8000-00805f9b34fb','0000ffe0-0000-1000-8000-00805f9b34fb','0000fff0-0000-1000-8000-00805f9b34fb','e7810a71-73ae-499d-8c15-faa9aef0c3f2','49535343-fe7d-4ae5-8fa9-9fafd205e455','0000ae30-0000-1000-8000-00805f9b34fb','0000fee7-0000-1000-8000-00805f9b34fb'];
+let pr=null,kar=null;
+const status=t=>{$('statusPr').textContent=t};
+async function cariKar(dev){
+  const g=dev.gatt.connected?dev.gatt:await dev.gatt.connect();
+  for(const sv of await g.getPrimaryServices())
+    for(const c of await sv.getCharacteristics())
+      if(c.properties.write||c.properties.writeWithoutResponse)return c;
+  throw new Error('Jalur cetak printer tidak ditemukan');
+}
+async function sambung(pilih){
+  if(!navigator.bluetooth)throw new Error('Bluetooth langsung tidak didukung di sini');
+  if(!pr){
+    if(pilih)pr=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:SVC});
+    else if(navigator.bluetooth.getDevices){
+      let n='';try{n=localStorage.getItem('printerNama')||''}catch(e){}
+      pr=n?(await navigator.bluetooth.getDevices()).find(d=>d.name===n)||null:null;
+    }
+    if(!pr)return null;
+    pr.addEventListener('gattserverdisconnected',()=>{kar=null;status('Terputus. Akan tersambung lagi saat cetak.')});
+    try{localStorage.setItem('printerNama',pr.name||'')}catch(e){}
+  }
+  if(!kar||!pr.gatt.connected)kar=await cariKar(pr);
+  status('Terhubung: '+(pr.name||'printer'));
+  return kar;
+}
+async function kirim(teks){
+  const k=await sambung(true);
+  const b=new TextEncoder().encode('\x1b@'+teks+'\n\n\n\n');
+  for(let i=0;i<b.length;i+=100){
+    const x=b.slice(i,i+100);
+    if(k.properties.writeWithoutResponse)await k.writeValueWithoutResponse(x);else await k.writeValue(x);
+    await new Promise(r=>setTimeout(r,40));
+  }
+}
+function lewatRawBT(t){
+  const a=document.createElement('a');
+  a.href='intent:base64,'+btoa('\x1b@'+t+'\n\n\n\n')+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dru.a402d.rawbtprinter;end;';
+  document.body.appendChild(a);a.click();a.remove();
+}
+$('cari').onclick=async()=>{
+  status('Mencari printer...');
+  try{pr=null;kar=null;await sambung(true)}
+  catch(e){status(e.name==='NotFoundError'?'Tidak ada printer dipilih.':'Gagal: '+e.message)}
+};
+function info(t){$('info').textContent=t;setTimeout(()=>{$('info').textContent=''},6000)}
+let trx=null;
+$('cetak').onclick=()=>{
+  const d=data();
+  if(!usahaOk(d))return alert('Pengaturan usaha belum lengkap. Hubungi pemilik.');
+  if(!hitung(d.mode,d.harga,d.jumlah))return alert('Isi jumlah.');
+  trx=null;$('bBayar').value='';$('bMetode').value='Tunai';$('bGalat').textContent='';
+  location.hash='#bayar';
+};
+$('bayarCetak').onclick=async()=>{
+  if(!trx){
+    const d=data(),h=hitung(d.mode,d.harga,d.jumlah);if(!h)return;
+    const metode=$('bMetode').value,by=+$('bBayar').value;
+    if(metode==='Tunai'&&!(by>=h.total)){$('bGalat').textContent='Uang diterima kurang.';return}
+    const dd={...d,metode,bayar:metode==='Tunai'?by:h.total};
+    trx={dd,h,t:susun(dd,waktu())};
+    catatKeluar(dd); // stok & pemasukan langsung tercatat saat tombol ditekan
+  }
+  $('bGalat').textContent='';
+  const {dd,h,t}=trx;
+  const selesai=pesan=>{
+    const kb=dd.bayar-h.total;
+    trx=null;$('jumlah').value='';location.hash='';layar();
+    info(pesan+(dd.metode==='Tunai'&&kb>0?' • Kembalian '+rupiah(kb):''));
+  };
+  try{await kirim(t);selesai('Struk dicetak')}
+  catch(e){
+    const msg=e.name==='NotFoundError'?'printer belum dipilih':e.message;
+    status('Gagal: '+msg);
+    $('bGalat').textContent='Transaksi sudah tercatat, tetapi cetak gagal: '+msg+'. Ketuk tombol lagi untuk cetak ulang.';
+    if(e.name!=='NotFoundError'&&confirm('Cetak langsung gagal ('+msg+'). Coba lewat aplikasi RawBT?')){lewatRawBT(t);selesai('Struk dikirim ke RawBT')}
+  }
+};
+if(navigator.bluetooth)sambung(false).catch(()=>{});
+layar();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>

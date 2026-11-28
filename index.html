@@ -123,7 +123,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <p class="catatan">Bensin keluar hari ini: <b id="sKeluar"></b></p>
 <button type="button" id="koreksi" class="sek">✏️ Atur stok saat ini</button></section>
 <section><h2>Pemasukan uang</h2>
-<p class="besar" id="pHari">Rp0</p><p class="catatan">Hari ini (dari struk yang dicetak)</p>
+<p class="besar" id="pHari">Rp0</p><p class="catatan">Hari ini (dari transaksi yang dibayar)</p>
 <p class="catatan">Bulan ini: <b id="pBulan"></b> • Total: <b id="pTotal"></b></p>
 <div id="perKasir"></div></section>
 <section><h2>Tambah stok masuk</h2>
@@ -131,7 +131,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <button type="button" id="tambah" class="sek">➕ Tambah stok</button></section>
 <section><h2>Rekap harian</h2>
 <div class="gulir"><table class="tbl tbl2"><thead><tr><th>Tanggal</th><th>Liter keluar</th><th>Pemasukan</th></tr></thead><tbody id="rekap"></tbody></table></div></section>
-<section><h2>Riwayat stok</h2><p class="catatan">Bensin keluar tercatat otomatis setiap struk berhasil dicetak.</p>
+<section><h2>Riwayat stok</h2><p class="catatan">Bensin keluar tercatat otomatis begitu tombol Bayar dan cetak ditekan.</p>
 <div class="gulir"><table class="tbl"><thead><tr><th>Waktu</th><th>Jenis</th><th>Liter</th><th>Rp</th><th></th></tr></thead><tbody id="tbl"></tbody></table></div></section>
 </div>
 
@@ -172,7 +172,7 @@ const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(
 const acak=()=>hex(crypto.getRandomValues(new Uint8Array(8)));
 const pinOk=p=>/^\d{4,8}$/.test(p);
 async function hash(pin,salt){return hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+pin)))}
-function sesi(){try{const id=localStorage.getItem(SK);return muatU().find(u=>u.id===id)||null}catch(e){return null}}
+function sesi(){try{const id=localStorage.getItem(SK);return muatU().find(u=>u.id===id&&u.role==='pemilik')||null}catch(e){return null}}
 const masukSebagai=u=>{try{localStorage.setItem(SK,u.id)}catch(e){}location.hash='';layar()};
 
 function tampil(){
@@ -204,7 +204,7 @@ function layar(){
   if(v==='l'){
     $('secSetup').hidden=ada;$('secMasuk').hidden=!ada;
     const sel=$('lUser');sel.textContent='';
-    for(const u of muatU()){const o=document.createElement('option');o.value=u.id;o.textContent=u.nama+' ('+(u.role==='pemilik'?'pemilik':'kasir')+')';sel.appendChild(o)}
+    for(const u of muatU().filter(x=>x.role==='pemilik')){const o=document.createElement('option');o.value=u.id;o.textContent=u.nama+' ('+(u.role==='pemilik'?'pemilik':'kasir')+')';sel.appendChild(o)}
   }
   if(me)$('akunNama').textContent='Masuk: '+me.nama+' ('+(own?'pemilik':'kasir')+')';
   window.scrollTo(0,0);
