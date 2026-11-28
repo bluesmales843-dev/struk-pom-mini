@@ -111,7 +111,10 @@ $('cetak').onclick=()=>{
   if(resmi(d))return alert('Gunakan identitas usaha sendiri.');
   if(!(d.harga>0)){alert('Isi harga per liter di Pengaturan.');return kePengaturan()}
   if(!t)return alert('Isi jumlah.');
-  location.href='rawbt:base64,'+btoa('\x1b@'+t+'\n\n\n\n');
+  const b64=btoa('\x1b@'+t+'\n\n\n\n');
+  const a=document.createElement('a');
+  a.href='intent:base64,'+b64+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dru.a402d.rawbtprinter;end;';
+  document.body.appendChild(a);a.click();a.remove();
 };
 layar();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
