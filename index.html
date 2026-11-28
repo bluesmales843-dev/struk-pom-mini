@@ -26,6 +26,7 @@ button:active{transform:scale(.97)}
 pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 8px;font-size:12px;width:fit-content;min-width:34ch;max-width:100%;margin:12px auto 0;overflow:auto}
 .bawah{position:fixed;bottom:0;left:0;right:0;padding:12px 16px;background:#ffffffee;border-top:1px solid #e2e8f0}
 #cetak,#simpan{display:block;width:100%;max-width:408px;margin:auto;padding:16px;font-size:18px;color:#fff;background:linear-gradient(135deg,#4f46e5,#0ea5e9)}
+.sek{display:block;width:100%;margin-top:12px;padding:14px;font-size:16px;background:#eef2ff;color:#4338ca}
 .catatan{margin:12px 0 0;font-size:12px;color:#64748b}
 </style></head><body>
 <header>
@@ -50,6 +51,11 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <label>Produk<input id="produk" maxlength="20" value="Bensin"></label>
 <label>Harga per liter (Rp)<input id="harga" type="number" min="0" inputmode="numeric"></label>
 <p class="catatan">Pengaturan ini tersimpan di HP, jadi cukup diisi sekali.</p>
+</section>
+<section><h2>Printer Bluetooth</h2>
+<p class="catatan" id="statusPr">Belum terhubung.</p>
+<button type="button" id="cari" class="sek">🔍 Cari printer</button>
+<p class="catatan">Nyalakan printer dan Bluetooth HP, lalu ketuk Cari printer dan pilih printer Anda dari daftar. Pilihan diingat untuk cetak berikutnya.</p>
 </section>
 </div>
 </main>
@@ -105,17 +111,65 @@ $('back').onclick=$('simpan').onclick=()=>{
 };
 $('mode').addEventListener('change',()=>{$('jumlah').value='';$('cepat').style.display=$('mode').value==='rp'?'':'none';tampil()});
 document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{$('jumlah').value=b.dataset.n;tampil()});
-$('cetak').onclick=()=>{
+const SVC=['000018f0-0000-1000-8000-00805f9b34fb','0000ff00-0000-1000-8000-00805f9b34fb','0000ffe0-0000-1000-8000-00805f9b34fb','0000fff0-0000-1000-8000-00805f9b34fb','e7810a71-73ae-499d-8c15-faa9aef0c3f2','49535343-fe7d-4ae5-8fa9-9fafd205e455','0000ae30-0000-1000-8000-00805f9b34fb','0000fee7-0000-1000-8000-00805f9b34fb'];
+let pr=null,kar=null;
+const status=t=>{$('statusPr').textContent=t};
+async function cariKar(dev){
+  const g=dev.gatt.connected?dev.gatt:await dev.gatt.connect();
+  for(const sv of await g.getPrimaryServices())
+    for(const c of await sv.getCharacteristics())
+      if(c.properties.write||c.properties.writeWithoutResponse)return c;
+  throw new Error('Jalur cetak printer tidak ditemukan');
+}
+async function sambung(pilih){
+  if(!navigator.bluetooth)throw new Error('Bluetooth langsung tidak didukung di sini');
+  if(!pr){
+    if(pilih)pr=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:SVC});
+    else if(navigator.bluetooth.getDevices){
+      let n='';try{n=localStorage.getItem('printerNama')||''}catch(e){}
+      pr=n?(await navigator.bluetooth.getDevices()).find(d=>d.name===n)||null:null;
+    }
+    if(!pr)return null;
+    pr.addEventListener('gattserverdisconnected',()=>{kar=null;status('Terputus. Akan tersambung lagi saat cetak.')});
+    try{localStorage.setItem('printerNama',pr.name||'')}catch(e){}
+  }
+  if(!kar||!pr.gatt.connected)kar=await cariKar(pr);
+  status('Terhubung: '+(pr.name||'printer'));
+  return kar;
+}
+async function kirim(teks){
+  const k=await sambung(true);
+  const b=new TextEncoder().encode('\x1b@'+teks+'\n\n\n\n');
+  for(let i=0;i<b.length;i+=100){
+    const x=b.slice(i,i+100);
+    if(k.properties.writeWithoutResponse)await k.writeValueWithoutResponse(x);else await k.writeValue(x);
+    await new Promise(r=>setTimeout(r,40));
+  }
+}
+function lewatRawBT(t){
+  const a=document.createElement('a');
+  a.href='intent:base64,'+btoa('\x1b@'+t+'\n\n\n\n')+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dru.a402d.rawbtprinter;end;';
+  document.body.appendChild(a);a.click();a.remove();
+}
+$('cari').onclick=async()=>{
+  status('Mencari printer...');
+  try{pr=null;kar=null;await sambung(true)}
+  catch(e){status(e.name==='NotFoundError'?'Tidak ada printer dipilih.':'Gagal: '+e.message)}
+};
+$('cetak').onclick=async()=>{
   const d=data(), t=susun(d,waktu());
   if(!bersih(d.nama)){alert('Isi nama usaha di Pengaturan.');return kePengaturan()}
   if(resmi(d))return alert('Gunakan identitas usaha sendiri.');
   if(!(d.harga>0)){alert('Isi harga per liter di Pengaturan.');return kePengaturan()}
   if(!t)return alert('Isi jumlah.');
-  const b64=btoa('\x1b@'+t+'\n\n\n\n');
-  const a=document.createElement('a');
-  a.href='intent:base64,'+b64+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dru.a402d.rawbtprinter;end;';
-  document.body.appendChild(a);a.click();a.remove();
+  try{await kirim(t)}
+  catch(e){
+    if(e.name==='NotFoundError')return;
+    status('Gagal: '+e.message);
+    if(confirm('Cetak langsung gagal ('+e.message+'). Coba lewat aplikasi RawBT?'))lewatRawBT(t);
+  }
 };
+if(navigator.bluetooth)sambung(false).catch(()=>{});
 layar();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
