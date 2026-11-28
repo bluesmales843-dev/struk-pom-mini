@@ -424,27 +424,32 @@ $('cetak').onclick=()=>{
   }
   if(resmi(d))return alert('Gunakan identitas usaha sendiri.');
   if(!hitung(d.mode,d.harga,d.jumlah))return alert('Isi jumlah.');
-  $('bBayar').value='';$('bMetode').value='Tunai';$('bGalat').textContent='';
+  trx=null;$('bBayar').value='';$('bMetode').value='Tunai';$('bGalat').textContent='';
   location.hash='#bayar';
 };
+let trx=null;
 $('bayarCetak').onclick=async()=>{
-  const d=data(),h=hitung(d.mode,d.harga,d.jumlah);if(!h)return;
-  const metode=$('bMetode').value,by=+$('bBayar').value;
-  if(metode==='Tunai'&&!(by>=h.total)){$('bGalat').textContent='Uang diterima kurang.';return}
+  if(!trx){
+    const d=data(),h=hitung(d.mode,d.harga,d.jumlah);if(!h)return;
+    const metode=$('bMetode').value,by=+$('bBayar').value;
+    if(metode==='Tunai'&&!(by>=h.total)){$('bGalat').textContent='Uang diterima kurang.';return}
+    const dd={...d,metode,bayar:metode==='Tunai'?by:h.total};
+    trx={dd,h,t:susun(dd,waktu())};
+    catatKeluar(dd); // stok & pemasukan langsung tercatat saat tombol ditekan
+  }
   $('bGalat').textContent='';
-  const dd={...d,metode,bayar:metode==='Tunai'?by:h.total};
-  const t=susun(dd,waktu());
-  const selesai=()=>{
+  const {dd,h,t}=trx;
+  const selesai=pesan=>{
     const kb=dd.bayar-h.total;
-    $('jumlah').value='';location.hash='';layar();
-    info('Struk dicetak'+(metode==='Tunai'&&kb>0?' • Kembalian '+rupiah(kb):''));
+    trx=null;$('jumlah').value='';location.hash='';layar();
+    info(pesan+(dd.metode==='Tunai'&&kb>0?' • Kembalian '+rupiah(kb):''));
   };
-  try{await kirim(t);catatKeluar(dd);selesai()}
+  try{await kirim(t);selesai('Struk dicetak')}
   catch(e){
-    if(e.name==='NotFoundError')return;
-    status('Gagal: '+e.message);
-    $('bGalat').textContent='Cetak gagal: '+e.message;
-    if(confirm('Cetak langsung gagal ('+e.message+'). Coba lewat aplikasi RawBT?')){lewatRawBT(t);catatKeluar(dd);selesai()}
+    const msg=e.name==='NotFoundError'?'printer belum dipilih':e.message;
+    status('Gagal: '+msg);
+    $('bGalat').textContent='Transaksi sudah tercatat, tetapi cetak gagal: '+msg+'. Ketuk tombol lagi untuk cetak ulang.';
+    if(e.name!=='NotFoundError'&&confirm('Cetak langsung gagal ('+msg+'). Coba lewat aplikasi RawBT?')){lewatRawBT(t);selesai('Struk dikirim ke RawBT')}
   }
 };
 if(navigator.bluetooth)sambung(false).catch(()=>{});
