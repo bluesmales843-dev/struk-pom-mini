@@ -63,6 +63,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <main>
 
 <div id="vLogin" hidden>
+<section id="secSy" hidden><h2>Sambungkan ke toko online</h2><p class="catatan">Tempel kode sambung dari HP pemilik (Pengaturan → Sinkron online).</p><label>Kode sambung<textarea id="syJ" rows="3" autocomplete="off" style="width:100%;padding:13px;font-size:14px;margin-top:5px;border:1.5px solid #e2e8f0;border-radius:12px;background:#f8fafc"></textarea></label><button type="button" id="syGabung" class="sek">🔗 Sambungkan</button><p class="galat" id="syJGalat"></p></section>
 <section id="secKosong" hidden><h2>Belum ada kasir</h2>
 <p class="catatan">Minta pemilik menambahkan akun kasir lewat aplikasi pemilik (Pengaturan → Pengguna), lalu buka ulang halaman ini.</p></section>
 <section id="secMasuk" hidden><h2>Masuk kasir</h2>
@@ -87,6 +88,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <section><h2>Printer Bluetooth</h2>
 <p class="catatan" id="statusPr">Belum terhubung.</p>
 <button type="button" id="cari" class="sek">🔍 Cari printer</button></section>
+<section><h2>Sinkron online</h2><p class="catatan" id="syStat"></p><button type="button" id="sySekarang" class="sek">🔄 Sinkron sekarang</button></section>
 </div>
 
 <div id="vBayar" hidden>
@@ -187,7 +189,7 @@ function sesi(){try{const id=localStorage.getItem(SK);return muatU().find(u=>u.i
 
 let lastV='';
 function tampil(){
-  const d=data();
+  typeof syUi=='function'&&syUi();const d=data();
   pasang($('lihat'),!usahaOk(d)?'Pengaturan usaha belum lengkap. Hubungi pemilik.':null,d,waktu());
   $('ringkas').textContent=(bersih(d.nama)||'Belum ada nama usaha')+' • '+(bersih(d.produk)||'-')+' • '+(d.harga>0?rupiah(d.harga)+'/L':'harga belum diisi');
   if(!$('vBayar').hidden)tampilBayar();
@@ -254,7 +256,7 @@ document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{$('jumlah').valu
 
 const LOG='stokLog';
 const muatLog=()=>{try{const a=JSON.parse(localStorage.getItem(LOG)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
-const simpanLog=a=>{try{localStorage.setItem(LOG,JSON.stringify(a))}catch(e){alert('Gagal menyimpan data stok.')}};
+const simpanLog=a=>{try{localStorage.setItem(LOG,JSON.stringify(a))}catch(e){alert('Gagal menyimpan data stok.')}window.syncSoon&&syncSoon()};
 function catat(j,l,rp,k,ex){const a=muatLog();a.push({t:Date.now(),j,l:Math.round(l*100)/100,rp:Math.round(rp||0),k:k?1:0,...(ex||{})});simpanLog(a)}
 function catatKeluar(d){const h=hitung(d.mode,d.harga,d.jumlah);if(h)catat('out',h.liter,h.total,0,{m:d.metode||'',by:Math.round(d.bayar||0),u:d.kasir||''})}
 
@@ -375,4 +377,59 @@ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.shar
 const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();alert('Gambar struk tersimpan di HP. Lampirkan ke chat WhatsApp.')}
 $('gbrAkhir').onclick=()=>bagikanGambar(lastG);
 $('gbr').onclick=()=>bagikanGambar(trx?{dd:trx.dd,w:trx.w}:lastG);
+</script><script>
+/* ===== Sinkron online Supabase (offline-first) ===== */
+const SYK='syncCfg',SYM='syncMeta',SYF=['nama','alamat','produk','harga'];
+const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const syRnd=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');
+let SYC=jget(SYK,null),SYBusy=false,SYT=0;
+async function syRq(m,p,body,h){const hd={apikey:SYC.k,'x-store-key':SYC.s,'Content-Type':'application/json',...(h||{})};if(/^eyJ/.test(SYC.k))hd.Authorization='Bearer '+SYC.k;
+const r=await fetch(SYC.u.replace(/\/+$/,'')+'/rest/v1/'+p,{method:m,headers:hd,body:body?JSON.stringify(body):undefined});
+if(!r.ok){let t='';try{t=await r.text()}catch(e){}throw new Error('HTTP '+r.status+' '+t.slice(0,120))}return m==='GET'?r.json():null}
+const syDocs={set:{get:()=>{const o={};for(const k of SYF)o[k]=localStorage.getItem(k)||'';return o},put:v=>{for(const k of SYF)if(k in v)try{localStorage.setItem(k,v[k])}catch(e){}},ok:o=>!!(o.nama&&o.harga)},
+users:{get:()=>jget('pengguna',[]),put:v=>jset('pengguna',v),ok:a=>a.length>0}};
+async function syncNow(){if(!SYC||SYBusy)return;if(!navigator.onLine){syUi();return}SYBusy=true;let ch=false;const S=encodeURIComponent(SYC.s);
+try{const M=jget(SYM,{});M.d=M.d||{};M.c=M.c||{};M.snap=M.snap||{stok:{},kel:{}};
+const rows=await syRq('GET','pom_state?store=eq.'+S+'&select=key,value'),R={};rows.forEach(r=>R[r.key]=r.value);
+for(const n of['set','users']){const D=syDocs[n],cur=JSON.stringify(D.get()),m=M.d[n]||(M.d[n]={}),rv=R[n],chg=m.j!==undefined&&cur!==m.j;
+if(!rv){if(D.ok(D.get())){const t=Date.now();await syRq('POST','pom_state?on_conflict=store,key',[{store:SYC.s,key:n,value:{t,v:D.get()}}],{Prefer:'resolution=merge-duplicates,return=minimal'});m.j=cur;m.t=t}}
+else if(chg){const t=Math.max(Date.now(),(rv.t||0)+1);await syRq('POST','pom_state?on_conflict=store,key',[{store:SYC.s,key:n,value:{t,v:D.get()}}],{Prefer:'resolution=merge-duplicates,return=minimal'});m.j=cur;m.t=t}
+else if(rv.t!==m.t){D.put(rv.v);m.j=JSON.stringify(D.get());m.t=rv.t;ch=true}}
+for(const[kind,key]of[['stok','stokLog'],['kel','pengeluaranLog']]){let arr=jget(key,[]);if(!Array.isArray(arr))arr=[];let dirty=false;arr.forEach(x=>{if(!x.id){x.id=syRnd();dirty=true}});if(dirty)jset(key,arr);
+const snap=M.snap[kind]||(M.snap[kind]={}),ids=new Set(arr.map(x=>x.id)),add=arr.filter(x=>!snap[x.id]),del=Object.keys(snap).filter(id=>!ids.has(id));
+for(let i=0;i<add.length;i+=200){const c=add.slice(i,i+200);await syRq('POST','pom_logs?on_conflict=store,id',c.map(x=>({store:SYC.s,id:x.id,kind,data:x,ts:x.t,deleted:false})),{Prefer:'resolution=merge-duplicates,return=minimal'});c.forEach(x=>snap[x.id]=1)}
+for(let i=0;i<del.length;i+=100){const c=del.slice(i,i+100);await syRq('PATCH','pom_logs?store=eq.'+S+'&id=in.('+c.join(',')+')',{deleted:true},{Prefer:'return=minimal'});c.forEach(id=>delete snap[id])}
+let cur=M.c[kind]||'',moved=false;
+for(;;){const q='pom_logs?store=eq.'+S+'&kind=eq.'+kind+(cur?'&updated_at=gt.'+encodeURIComponent(new Date(Date.parse(cur)-5000).toISOString()):'')+'&select=id,data,deleted,updated_at&order=updated_at.asc&limit=500',got=await syRq('GET',q);
+for(const r of got){if(!cur||r.updated_at>cur)cur=r.updated_at;const at=arr.findIndex(x=>x.id===r.id);
+if(r.deleted){if(at>=0){arr.splice(at,1);moved=true}delete snap[r.id]}else if(at<0){arr.push(r.data);snap[r.id]=1;moved=true}else snap[r.id]=1}
+if(got.length<500)break}
+M.c[kind]=cur;if(moved){arr.sort((a,b)=>(a.t||0)-(b.t||0));jset(key,arr);ch=true}}
+M.last=Date.now();jset(SYM,M);window._syErr='';if(ch)syRefresh()}
+catch(e){window._syErr=String(e.message||e).slice(0,140)}
+SYBusy=false;syUi()}
+function syncSoon(ms){clearTimeout(SYT);SYT=setTimeout(syncNow,ms||1500)}
+function syRefresh(){try{for(const k of SYF){const e=$(k),v=localStorage.getItem(k);if(e&&v!==null)e.value=v}
+if($('vLogin')&&!$('vLogin').hidden)layar();else{tampil();if($('vStok')&&!$('vStok').hidden)renderStok();if($('vSetting')&&!$('vSetting').hidden)renderUser();if($('kartuUang')&&!$('kartuUang').hidden)renderKartu()}}catch(e){}}
+function syUi(){const on=!!SYC,g=id=>$(id);if(g('secSy'))g('secSy').hidden=on;if(g('syForm'))g('syForm').hidden=on;if(g('syOn'))g('syOn').hidden=!on;
+if(on&&g('syKode')){const c='PM1.'+btoa(JSON.stringify({u:SYC.u,k:SYC.k,s:SYC.s}));if(g('syKode').value!==c)g('syKode').value=c}
+const M=jget(SYM,{}),t=M.last?new Date(M.last).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'',
+s=!on?'Belum terhubung. Data hanya tersimpan di HP ini.':(window._syErr?'Sinkron gagal: '+window._syErr+'. Data tetap aman di HP dan akan dicoba lagi.':'Terhubung'+(t?' • terakhir sinkron '+t:'')+(navigator.onLine?'':' • offline'));
+if(g('syStat')&&g('syStat').textContent!==s)g('syStat').textContent=s}
+async function syTest(){try{const r=await syRq('GET','pom_state?store=eq.'+encodeURIComponent(SYC.s)+'&select=key&limit=1');return{ok:true,n:r.length}}catch(e){const m=String(e.message||e);return{ok:false,m:/404|PGRST205|relation/.test(m)?'Tabel belum dibuat. Jalankan SQL dulu di Supabase.':/Failed to fetch|NetworkError/.test(m)?'Tidak bisa terhubung. Periksa internet dan Project URL.':m}}}
+async function syHub(){const u=$('syU').value.trim(),k=$('syK').value.trim(),e=$('syGalat');e.textContent='';
+if(!/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)[:\/]/.test(u))return e.textContent='Project URL harus diawali https://';if(k.length<20)return e.textContent='Isi anon / publishable key dari Supabase.';
+SYC={u,k,s:syRnd()+syRnd()};const t=await syTest();if(!t.ok){SYC=null;return e.textContent=t.m}
+jset(SYK,SYC);localStorage.removeItem(SYM);e.textContent='';await syncNow();syUi()}
+async function syGabung(){const e=$('syJGalat');e.textContent='';let c;try{c=JSON.parse(atob($('syJ').value.trim().replace(/^PM1\./,'')))}catch(x){return e.textContent='Kode sambung tidak valid. Salin ulang dari HP pemilik.'}
+if(!c||!/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)[:\/]/.test(c.u||'')||!c.k||String(c.s||'').length<24)return e.textContent='Kode sambung tidak valid.';
+SYC={u:c.u,k:c.k,s:c.s};const t=await syTest();if(!t.ok){SYC=null;return e.textContent=t.m}
+if(!t.n){SYC=null;return e.textContent='Toko belum punya data. Hubungkan dulu dari HP pemilik.'}
+if(!confirm('Pengaturan dan akun di HP ini akan diganti dengan data toko. Lanjutkan?')){SYC=null;return}
+jset(SYK,SYC);localStorage.removeItem(SYM);await syncNow();syRefresh();syUi()}
+function syPutus(){if(!confirm('Putuskan sinkron? Data di HP ini tetap ada, tetapi tidak lagi terkirim.'))return;SYC=null;localStorage.removeItem(SYK);localStorage.removeItem(SYM);syUi()}
+for(const[i,f]of[['syHub',syHub],['syGabung',syGabung],['syPutus',syPutus],['sySekarang',async()=>{window._syErr='';await syncNow()}],['sySalin',()=>{const k=$('syKode');k.select();(navigator.clipboard?navigator.clipboard.writeText(k.value):Promise.reject()).then(()=>alert('Kode sambung disalin.'),()=>{document.execCommand('copy');alert('Kode sambung disalin.')})}]])if($(i))$(i).onclick=f;
+addEventListener('online',()=>syncSoon(500));addEventListener('offline',()=>syUi());document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncSoon(500)});setInterval(()=>{if(!document.hidden)syncNow()},30000);
+syUi();if(SYC)syncSoon(800);
 </script></body></html>
