@@ -699,11 +699,13 @@ async function syHub(){const u=$('syU').value.trim(),k=$('syK').value.trim(),e=$
 if(!/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)[:\/]/.test(u))return e.textContent='Project URL harus diawali https://';if(k.length<20)return e.textContent='Isi anon / publishable key dari Supabase.';
 SYC={u,k,s:syRnd()+syRnd()};const t=await syTest();if(!t.ok){SYC=null;return e.textContent=t.m}
 jset(SYK,SYC);localStorage.removeItem(SYM);e.textContent='';await syncNow();syUi()}
-function syParse(raw){let t=String(raw||'');const i=t.search(/PM1\./i);if(i>=0)t=t.slice(i+4);
-t=t.replace(/[^A-Za-z0-9+\/_=-]/g,'').replace(/-/g,'+').replace(/_/g,'/').replace(/=+$/,'');
-for(let c=0;c<=60&&c<t.length;c++){let x=t.slice(0,t.length-c);while(x.length%4)x+='=';try{const o=JSON.parse(atob(x));if(o&&typeof o=='object')return o}catch(e){}}
+function syParse(raw){const norm=t=>t.replace(/[^A-Za-z0-9+\/_=-]/g,'').replace(/-/g,'+').replace(/_/g,'/').replace(/=/g,'');
+const dec=t=>{for(let c=0;c<=400&&c<t.length;c++){let x=t.slice(0,t.length-c);while(x.length%4)x+='=';try{const o=JSON.parse(atob(x));if(o&&typeof o=='object'&&o.u&&o.k&&o.s)return o}catch(e){}}return null};
+const segs=String(raw||'').split(/PM1\./i).map(norm);
+for(const g of segs)for(let i=g.indexOf('eyJ');i>=0;i=g.indexOf('eyJ',i+1)){const o=dec(g.slice(i));if(o)return o}
+for(const g of segs){const o=dec(g);if(o)return o}
 throw new Error('kode')}
-async function syGabung(){const e=$('syJGalat');e.textContent='';let c;try{c=syParse($('syJ').value)}catch(x){return e.textContent='Kode sambung tidak valid. Pastikan kode disalin lengkap dari HP pemilik (tombol Salin kode sambung), lalu tempel lagi.'}
+async function syGabung(){const e=$('syJGalat');e.textContent='';let c;try{c=syParse($('syJ').value)}catch(x){const n=String($('syJ').value).replace(/\s/g,'').length;return e.textContent='Kode sambung tidak valid (terbaca '+n+' karakter; kode normal sekitar 200–230). Hapus isi kolom, lalu tempel kode lengkap dari HP pemilik satu kali saja.'}
 if(!c||!/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)[:\/]/.test(c.u||'')||!c.k||String(c.s||'').length<24)return e.textContent='Kode sambung tidak valid.';
 SYC={u:c.u,k:c.k,s:c.s};const t=await syTest();if(!t.ok){SYC=null;return e.textContent=t.m}
 if(!t.n){SYC=null;return e.textContent='Toko belum punya data. Hubungkan dulu dari HP pemilik.'}
