@@ -159,6 +159,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <button type="button" id="eTambah" class="sek">➕ Catat pengeluaran</button></section>
 <section><h2>Rekap harian</h2>
 <div class="gulir"><table class="tbl tbl2"><thead><tr><th>Tanggal</th><th>Bensin keluar (L)</th><th>Uang masuk</th><th>Uang keluar</th></tr></thead><tbody id="rekap"></tbody></table></div></section>
+<section><h2>Struk transaksi</h2><p class="catatan">Struk dari kasir tersimpan otomatis di sini saat kasir menekan Bayar dan cetak struk. Ketuk Bagikan lalu pilih WhatsApp.</p><div id="daftarStruk"></div></section>
 <section><h2>Riwayat stok</h2><p class="catatan">Bensin keluar tercatat otomatis begitu tombol Bayar dan cetak ditekan.</p>
 <div class="gulir"><table class="tbl"><thead><tr><th>Waktu</th><th>Jenis</th><th>Liter</th><th></th></tr></thead><tbody id="tbl"></tbody></table></div></section>
 </div>
@@ -398,7 +399,7 @@ function catat(j,l,rp,k,ex){const a=muatLog();a.push({t:Date.now(),j,l:Math.roun
 function catatKeluar(d){const h=hitung(d.mode,d.harga,d.jumlah);if(h)catat('out',h.liter,h.total,0,{m:d.metode||'',by:Math.round(d.bayar||0),u:d.kasir||''})}
 const hitungStok=a=>a.reduce((s,x)=>s+(x.j==='in'?x.l:-x.l),0);
 function renderStok(){
-  renderKel();
+  renderKel();renderStruk();
   const a=muatLog(), hari=new Date().toDateString();
   let kl=0,kr=0;const pk={};
   for(const x of a)if(x.j==='out'&&!x.k&&new Date(x.t).toDateString()===hari){
@@ -462,6 +463,20 @@ function renderStok(){
     td.appendChild(b);tr.appendChild(td);tb.appendChild(tr);
   }
   if(!a.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent='Belum ada data.';tr.appendChild(td);tb.appendChild(tr)}
+}
+function renderStruk(){
+  const l=$('daftarStruk');l.textContent='';
+  const a=muatLog().filter(x=>x.j==='out'&&!x.k).slice(-50).reverse();
+  if(!a.length){const p=document.createElement('p');p.className='catatan';p.textContent='Belum ada transaksi.';l.appendChild(p);return}
+  const fmt=t=>new Date(t).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'});
+  for(const x of a){
+    const r=document.createElement('div');r.className='baris';
+    const sp=document.createElement('span');sp.textContent=fmt(x.t)+' • '+(x.u||'-')+' • '+rupiah(x.rp);
+    const b=document.createElement('button');b.type='button';b.className='kecil';b.textContent='🖼️ Bagikan';
+    b.onclick=()=>{const s=x.s||{n:localStorage.getItem('nama')||'',a:localStorage.getItem('alamat')||'',p:localStorage.getItem('produk')||'Bensin',h:+localStorage.getItem('harga'),mo:'rp',j:x.rp};
+      bagikanGambar({dd:{nama:s.n,alamat:s.a,produk:s.p,harga:s.h,mode:s.mo,jumlah:s.j,kasir:x.u||'',metode:x.m||'',bayar:x.by||x.rp},w:fmt(x.t)})};
+    r.append(sp,b);l.appendChild(r);
+  }
 }
 $('tambah').onclick=()=>{
   const l=+$('masukL').value;
