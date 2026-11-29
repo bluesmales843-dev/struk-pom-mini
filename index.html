@@ -158,7 +158,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <label>Nominal (Rp)<input id="eRp" type="number" min="0" inputmode="numeric" placeholder="0"></label>
 <button type="button" id="eTambah" class="sek">➕ Catat pengeluaran</button></section>
 <section><h2>Rekap harian</h2>
-<div class="gulir"><table class="tbl tbl2"><thead><tr><th>Tanggal</th><th>Bensin keluar (L)</th><th>Uang masuk</th><th>Uang keluar</th></tr></thead><tbody id="rekap"></tbody></table></div></section>
+<div class="gulir"><table class="tbl tbl2"><thead><tr><th>Tanggal</th><th>Bensin keluar (L)</th><th>Uang masuk</th><th>Uang keluar</th><th></th></tr></thead><tbody id="rekap"></tbody></table></div></section>
 <section><h2>Struk transaksi</h2><p class="catatan">Struk dari kasir tersimpan otomatis di sini saat kasir menekan Bayar dan cetak struk. Ketuk Bagikan lalu pilih WhatsApp.</p><div id="daftarStruk"></div></section>
 <section><h2>Riwayat stok</h2><p class="catatan">Bensin keluar tercatat otomatis begitu tombol Bayar dan cetak ditekan.</p>
 <div class="gulir"><table class="tbl"><thead><tr><th>Waktu</th><th>Jenis</th><th>Liter</th><th></th></tr></thead><tbody id="tbl"></tbody></table></div></section>
@@ -447,9 +447,12 @@ function renderStok(){
   for(const key of keys){
     const r=per[key],tr=document.createElement('tr');
     for(const t of [r.d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}),lit(r.l),rupiah(r.rp),rupiah(r.e)]){const td=document.createElement('td');td.textContent=t;tr.appendChild(td)}
+    const tdh=document.createElement('td'),bh2=document.createElement('button');
+    bh2.type='button';bh2.className='hapus';bh2.textContent='✕';bh2.setAttribute('aria-label','Hapus rekap hari ini');
+    bh2.onclick=()=>hapusRekap(key,r.d);tdh.appendChild(bh2);tr.appendChild(tdh);
     rk.appendChild(tr);
   }
-  if(!keys.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent='Belum ada data.';tr.appendChild(td);rk.appendChild(tr)}
+  if(!keys.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='Belum ada data.';tr.appendChild(td);rk.appendChild(tr)}
   const tb=$('tbl');tb.textContent='';
   for(let i=a.length-1,n=0;i>=0&&n<200;i--,n++){
     const x=a[i],tr=document.createElement('tr');
@@ -464,6 +467,13 @@ function renderStok(){
   }
   if(!a.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent='Belum ada data.';tr.appendChild(td);tb.appendChild(tr)}
 }
+function hapusRekap(key,d){
+  const tgl=d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});
+  if(!confirm('Hapus rekap '+tgl+'?\nSemua transaksi (struk) dan pengeluaran pada tanggal itu ikut terhapus, dan stok bensin bertambah kembali. Tidak bisa dibatalkan.'))return;
+  simpanLog(muatLog().filter(x=>!(x.j==='out'&&!x.k&&kunciHari(x.t)===key)));
+  simpanKel(muatKel().filter(x=>kunciHari(x.t)!==key));
+  renderStok();
+}
 function renderStruk(){
   const l=$('daftarStruk');l.textContent='';
   const a=muatLog().filter(x=>x.j==='out'&&!x.k).slice(-50).reverse();
@@ -475,7 +485,10 @@ function renderStruk(){
     const b=document.createElement('button');b.type='button';b.className='kecil';b.textContent='🖼️ Bagikan';
     b.onclick=()=>{const s=x.s||{n:localStorage.getItem('nama')||'',a:localStorage.getItem('alamat')||'',p:localStorage.getItem('produk')||'Bensin',h:+localStorage.getItem('harga'),mo:'rp',j:x.rp};
       bagikanGambar({dd:{nama:s.n,alamat:s.a,produk:s.p,harga:s.h,mode:s.mo,jumlah:s.j,kasir:x.u||'',metode:x.m||'',bayar:x.by||x.rp},w:fmt(x.t)})};
-    r.append(sp,b);l.appendChild(r);
+    const h=document.createElement('button');h.type='button';h.className='kecil';h.textContent='✕';h.setAttribute('aria-label','Hapus struk');
+    h.onclick=()=>{if(!confirm('Hapus struk ini ('+fmt(x.t)+', '+rupiah(x.rp)+')?\nUang masuk berkurang dan stok bensin bertambah kembali.'))return;
+      const sama=y=>x.id?y.id===x.id:(y.t===x.t&&y.rp===x.rp&&y.j===x.j);simpanLog(muatLog().filter(y=>!sama(y)));renderStok()};
+    r.append(sp,b,h);l.appendChild(r);
   }
 }
 $('tambah').onclick=()=>{
