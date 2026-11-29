@@ -56,6 +56,13 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 .struk .lunas{display:table;margin:12px auto 4px;border:2.5px solid #15803d;color:#15803d;font-weight:800;letter-spacing:3px;padding:3px 16px;border-radius:8px;transform:rotate(-4deg)}
 .struk.pesan{text-align:center;color:#64748b;font-family:inherit;font-size:13px;border-top-color:#cbd5e1;border-radius:10px;box-shadow:none;border:1.5px dashed #cbd5e1;margin-bottom:0}
 .struk.pesan::after{display:none}
+.tbl2 th,.tbl2 td{padding:8px 3px}.tbl2 .hapus{padding:0 2px}
+#pv{position:fixed;inset:0;z-index:50;background:#0f172ae6;overflow-y:auto;padding:16px 12px 24px}
+#pv .kotak{max-width:420px;margin:0 auto}
+#pv img{display:block;width:100%;border-radius:14px;background:#fff}
+#pv .aksi{display:grid;gap:10px;margin-top:14px}
+#pv .aksi button{padding:15px;font-size:16px}
+#pv .tutup{background:#ffffff26;color:#fff}
 .kecil{padding:8px 12px;background:#eef2ff;color:#4338ca;font-size:13px}
 </style></head><body>
 <header>
@@ -158,13 +165,17 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <label>Nominal (Rp)<input id="eRp" type="number" min="0" inputmode="numeric" placeholder="0"></label>
 <button type="button" id="eTambah" class="sek">➕ Catat pengeluaran</button></section>
 <section><h2>Rekap harian</h2>
-<div class="gulir"><table class="tbl tbl2"><thead><tr><th>Tanggal</th><th>Bensin keluar (L)</th><th>Uang masuk</th><th>Uang keluar</th><th></th></tr></thead><tbody id="rekap"></tbody></table></div></section>
-<section><h2>Struk transaksi</h2><p class="catatan">Struk dari kasir tersimpan otomatis di sini saat kasir menekan Bayar dan cetak struk. Ketuk Bagikan lalu pilih WhatsApp.</p><div id="daftarStruk"></div></section>
+<div class="gulir"><table class="tbl tbl2"><thead><tr><th>Tanggal</th><th>Liter keluar</th><th>Uang masuk</th><th>Uang keluar</th><th></th></tr></thead><tbody id="rekap"></tbody></table></div></section>
+<section><h2>Struk transaksi</h2><p class="catatan">Struk dari kasir tersimpan otomatis di sini saat kasir menekan Bayar dan cetak struk. Ketuk Lihat untuk melihat gambar struk, lalu bagikan ke WhatsApp atau cetak.</p><div id="daftarStruk"></div></section>
 <section><h2>Riwayat stok</h2><p class="catatan">Bensin keluar tercatat otomatis begitu tombol Bayar dan cetak ditekan.</p>
 <div class="gulir"><table class="tbl"><thead><tr><th>Waktu</th><th>Jenis</th><th>Liter</th><th></th></tr></thead><tbody id="tbl"></tbody></table></div></section>
 </div>
 
 </main>
+<div id="pv" hidden><div class="kotak"><img id="pvImg" alt="Pratinjau struk"><div class="aksi">
+<button type="button" id="pvWa" class="sek" style="margin:0">💬 Bagikan ke WhatsApp</button>
+<button type="button" id="pvCetak" class="sek" style="margin:0">🖨️ Cetak struk</button>
+<button type="button" id="pvTutup" class="tutup">Tutup</button></div><p class="info" id="pvInfo" style="color:#fff;margin-top:10px;text-align:center"></p></div></div>
 <div class="bawah"><button id="cetak" hidden>💳 Bayar</button><button id="bayarCetak" hidden>🖨️ Bayar dan cetak struk</button><button id="simpan" hidden>💾 Simpan</button></div>
 <script>
 const W=32, $=id=>document.getElementById(id);
@@ -474,6 +485,22 @@ function hapusRekap(key,d){
   simpanKel(muatKel().filter(x=>kunciHari(x.t)!==key));
   renderStok();
 }
+let pvX=null,pvUrl='';
+async function lihatStruk(x){
+  let b;try{b=await gambarStruk(x)}catch(e){alert('Gagal membuat gambar struk. Coba lagi.');return}
+  pvX=x;if(pvUrl)URL.revokeObjectURL(pvUrl);pvUrl=URL.createObjectURL(b);
+  $('pvImg').src=pvUrl;$('pvInfo').textContent='';$('pv').hidden=false;$('pv').scrollTop=0;
+}
+function tutupStruk(){$('pv').hidden=true;$('pvImg').removeAttribute('src');if(pvUrl){URL.revokeObjectURL(pvUrl);pvUrl=''}pvX=null}
+$('pvTutup').onclick=tutupStruk;
+$('pvWa').onclick=()=>bagikanGambar(pvX);
+$('pvCetak').onclick=async()=>{
+  if(!pvX)return;const t=susun(pvX.dd,pvX.w);$('pvInfo').textContent='Mencetak...';
+  try{await kirim(t);$('pvInfo').textContent='Struk dicetak.'}
+  catch(e){const msg=e.name==='NotFoundError'?'printer belum dipilih (atur di Pengaturan → Printer Bluetooth)':e.message;
+    $('pvInfo').textContent='Gagal: '+msg;
+    if(e.name!=='NotFoundError'&&confirm('Cetak langsung gagal ('+msg+'). Coba lewat aplikasi RawBT?')){lewatRawBT(t);$('pvInfo').textContent='Struk dikirim ke RawBT.'}}
+};
 function renderStruk(){
   const l=$('daftarStruk');l.textContent='';
   const a=muatLog().filter(x=>x.j==='out'&&!x.k).slice(-50).reverse();
@@ -482,9 +509,9 @@ function renderStruk(){
   for(const x of a){
     const r=document.createElement('div');r.className='baris';
     const sp=document.createElement('span');sp.textContent=fmt(x.t)+' • '+(x.u||'-')+' • '+rupiah(x.rp);
-    const b=document.createElement('button');b.type='button';b.className='kecil';b.textContent='🖼️ Bagikan';
+    const b=document.createElement('button');b.type='button';b.className='kecil';b.textContent='🖼️ Lihat';
     b.onclick=()=>{const s=x.s||{n:localStorage.getItem('nama')||'',a:localStorage.getItem('alamat')||'',p:localStorage.getItem('produk')||'Bensin',h:+localStorage.getItem('harga'),mo:'rp',j:x.rp};
-      bagikanGambar({dd:{nama:s.n,alamat:s.a,produk:s.p,harga:s.h,mode:s.mo,jumlah:s.j,kasir:x.u||'',metode:x.m||'',bayar:x.by||x.rp},w:fmt(x.t)})};
+      lihatStruk({dd:{nama:s.n,alamat:s.a,produk:s.p,harga:s.h,mode:s.mo,jumlah:s.j,kasir:x.u||'',metode:x.m||'',bayar:x.by||x.rp},w:fmt(x.t)})};
     const h=document.createElement('button');h.type='button';h.className='kecil';h.textContent='✕';h.setAttribute('aria-label','Hapus struk');
     h.onclick=()=>{if(!confirm('Hapus struk ini ('+fmt(x.t)+', '+rupiah(x.rp)+')?\nUang masuk berkurang dan stok bensin bertambah kembali.'))return;
       const sama=y=>x.id?y.id===x.id:(y.t===x.t&&y.rp===x.rp&&y.j===x.j);simpanLog(muatLog().filter(y=>!sama(y)));renderStok()};
