@@ -124,6 +124,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <label>Harga per liter (Rp)<input id="harga" type="number" min="0" inputmode="numeric"></label>
 <p class="catatan">Pengaturan ini tersimpan di HP, jadi cukup diisi sekali.</p>
 </section>
+<section><h2>Akun</h2><p class="catatan" id="akunSet"></p><button type="button" id="keluar2" class="sek">🚪 Keluar</button></section>
 <section id="secSync"><h2>Sinkron online</h2><p class="catatan" id="syStat">Belum terhubung. Data hanya tersimpan di HP ini.</p><div id="syForm"><label>Project URL Supabase<input id="syU" placeholder="https://xxxx.supabase.co" autocomplete="off"></label><label>Anon / publishable key<input id="syK" autocomplete="off"></label><button type="button" id="syHub" class="sek">🔗 Hubungkan HP ini (HP pertama)</button></div><div id="syOn" hidden><label>Kode sambung untuk HP kasir (rahasia, jangan dibagikan sembarangan)<textarea id="syKode" rows="3" autocomplete="off" style="width:100%;padding:13px;font-size:14px;margin-top:5px;border:1.5px solid #e2e8f0;border-radius:12px;background:#f8fafc" readonly></textarea></label><button type="button" id="sySalin" class="sek">📋 Salin kode sambung</button><button type="button" id="sySekarang" class="sek">🔄 Sinkron sekarang</button><button type="button" id="syPutus" class="sek">⛔ Putuskan sambungan</button></div><p class="galat" id="syGalat"></p></section>
 <section><h2>Pengguna</h2>
 <div id="daftarUser"></div>
@@ -276,7 +277,7 @@ function layar(){
     const sel=$('lUser');sel.textContent='';
     for(const u of muatU().filter(x=>x.role==='pemilik')){const o=document.createElement('option');o.value=u.id;o.textContent=u.nama+' ('+(u.role==='pemilik'?'pemilik':'kasir')+')';sel.appendChild(o)}
   }
-  if(me)$('akunNama').textContent='Masuk: '+me.nama+' ('+(own?'pemilik':'kasir')+')';
+  if(me){$('akunNama').textContent='Masuk: '+me.nama+' ('+(own?'pemilik':'kasir')+')';if($('akunSet'))$('akunSet').textContent='Masuk sebagai '+me.nama+' (pemilik)'}
   window.scrollTo(0,0);
   tampil();
   if(v==='s')renderStok();
@@ -310,6 +311,7 @@ $('lMasuk').onclick=async()=>{
 $('lPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('lMasuk').click()});
 $('keluar').onclick=e=>{e.preventDefault();try{localStorage.removeItem(SK)}catch(x){}location.hash='';layar()};
 
+$('keluar2').onclick=e=>$('keluar').onclick(e);
 function renderUser(){
   const l=$('daftarUser');l.textContent='';
   for(const u of muatU()){

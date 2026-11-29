@@ -71,13 +71,13 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <label>PIN<input id="lPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></label>
 <p class="galat" id="lGalat"></p>
 <button type="button" id="lMasuk" class="utama">Masuk</button>
-<p class="catatan">Setelah masuk, akun kasir tetap aktif di HP ini. Untuk mengganti kasir diperlukan PIN pemilik.</p>
+<p class="catatan">Akun kasir tetap aktif di HP ini sampai Anda menekan Keluar.</p>
 </section>
 </div>
 
 <div id="vUtama" hidden>
 <section><h2>Transaksi</h2>
-<p class="ringkas" id="akun"><span id="akunNama"></span> • <a href="#" id="ganti">Ganti kasir (PIN pemilik)</a></p>
+<p class="ringkas" id="akun"><span id="akunNama"></span> • <a href="#" id="ganti">Ganti kasir (PIN pemilik)</a> • <a href="#" id="keluar">Keluar</a></p>
 <p class="ringkas" id="ringkas"></p>
 <label>Cara isi<select id="mode"><option value="rp">Nominal (Rp)</option><option value="l">Liter</option></select></label>
 <label>Jumlah<input id="jumlah" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label>
@@ -88,7 +88,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <section><h2>Printer Bluetooth</h2>
 <p class="catatan" id="statusPr">Belum terhubung.</p>
 <button type="button" id="cari" class="sek">🔍 Cari printer</button></section>
-<section><h2>Sinkron online</h2><p class="catatan" id="syStat"></p><button type="button" id="sySekarang" class="sek">🔄 Sinkron sekarang</button></section>
+<section><h2>Sinkron online</h2><p class="catatan" id="syStat"></p><button type="button" id="sySekarang" class="sek">🔄 Sinkron sekarang</button><button type="button" id="syPutus" class="sek" hidden>🔁 Ganti / putuskan kode sambung (PIN pemilik)</button><div id="syFormK" hidden><p class="catatan">Tempel kode sambung dari HP pemilik (Pengaturan → Sinkron online).</p><label>Kode sambung<textarea id="syJ2" rows="3" autocomplete="off" style="width:100%;padding:13px;font-size:14px;margin-top:5px;border:1.5px solid #e2e8f0;border-radius:12px;background:#f8fafc"></textarea></label><button type="button" id="syGabung2" class="sek">🔗 Sambungkan</button><p class="galat" id="syJGalat2"></p></div></section>
 </div>
 
 <div id="vBayar" hidden>
@@ -250,6 +250,7 @@ $('ganti').onclick=async e=>{
   location.hash='';layar();
 };
 
+$('keluar').onclick=e=>{e.preventDefault();if(!confirm('Keluar dari akun kasir ini?'))return;try{localStorage.removeItem(SK)}catch(x){}trx=null;location.hash='';layar()};
 $('back').onclick=()=>{trx=null;location.hash=''};
 $('mode').addEventListener('change',()=>{$('jumlah').value='';$('cepat').style.display=$('mode').value==='rp'?'':'none';tampil()});
 document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{$('jumlah').value=b.dataset.n;tampil()});
@@ -412,7 +413,7 @@ SYBusy=false;syUi()}
 function syncSoon(ms){clearTimeout(SYT);SYT=setTimeout(syncNow,ms||1500)}
 function syRefresh(){try{for(const k of SYF){const e=$(k),v=localStorage.getItem(k);if(e&&v!==null)e.value=v}
 if($('vLogin')&&!$('vLogin').hidden)layar();else{tampil();if($('vStok')&&!$('vStok').hidden)renderStok();if($('vSetting')&&!$('vSetting').hidden)renderUser();if($('kartuUang')&&!$('kartuUang').hidden)renderKartu()}}catch(e){}}
-function syUi(){const on=!!SYC,g=id=>$(id);if(g('secSy'))g('secSy').hidden=on;if(g('syForm'))g('syForm').hidden=on;if(g('syOn'))g('syOn').hidden=!on;
+function syUi(){const on=!!SYC,g=id=>$(id);if(g('secSy'))g('secSy').hidden=on;if(g('syForm'))g('syForm').hidden=on;if(g('syOn'))g('syOn').hidden=!on;if(g('syFormK'))g('syFormK').hidden=on;if(g('syPutus'))g('syPutus').hidden=!on;
 if(on&&g('syKode')){const c='PM1.'+btoa(JSON.stringify({u:SYC.u,k:SYC.k,s:SYC.s}));if(g('syKode').value!==c)g('syKode').value=c}
 const M=jget(SYM,{}),t=M.last?new Date(M.last).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'',
 s=!on?'Belum terhubung. Data hanya tersimpan di HP ini.':(window._syErr?'Sinkron gagal: '+window._syErr+'. Data tetap aman di HP dan akan dicoba lagi.':'Terhubung'+(t?' • terakhir sinkron '+t:'')+(navigator.onLine?'':' • offline'));
@@ -422,14 +423,17 @@ async function syHub(){const u=$('syU').value.trim(),k=$('syK').value.trim(),e=$
 if(!/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)[:\/]/.test(u))return e.textContent='Project URL harus diawali https://';if(k.length<20)return e.textContent='Isi anon / publishable key dari Supabase.';
 SYC={u,k,s:syRnd()+syRnd()};const t=await syTest();if(!t.ok){SYC=null;return e.textContent=t.m}
 jset(SYK,SYC);localStorage.removeItem(SYM);e.textContent='';await syncNow();syUi()}
-async function syGabung(){const e=$('syJGalat');e.textContent='';let c;try{c=JSON.parse(atob($('syJ').value.trim().replace(/^PM1\./,'')))}catch(x){return e.textContent='Kode sambung tidak valid. Salin ulang dari HP pemilik.'}
+async function syGabung(s){s=typeof s==='string'?s:'';const e=$('syJGalat'+s);e.textContent='';let c;try{c=JSON.parse(atob($('syJ'+s).value.trim().replace(/^PM1\./,'')))}catch(x){return e.textContent='Kode sambung tidak valid. Salin ulang dari HP pemilik.'}
 if(!c||!/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)[:\/]/.test(c.u||'')||!c.k||String(c.s||'').length<24)return e.textContent='Kode sambung tidak valid.';
 SYC={u:c.u,k:c.k,s:c.s};const t=await syTest();if(!t.ok){SYC=null;return e.textContent=t.m}
 if(!t.n){SYC=null;return e.textContent='Toko belum punya data. Hubungkan dulu dari HP pemilik.'}
 if(!confirm('Pengaturan dan akun di HP ini akan diganti dengan data toko. Lanjutkan?')){SYC=null;return}
-jset(SYK,SYC);localStorage.removeItem(SYM);await syncNow();syRefresh();syUi()}
+jset(SYK,SYC);localStorage.removeItem(SYM);await syncNow();syRefresh();layar();syUi()}
 function syPutus(){if(!confirm('Putuskan sinkron? Data di HP ini tetap ada, tetapi tidak lagi terkirim.'))return;SYC=null;localStorage.removeItem(SYK);localStorage.removeItem(SYM);syUi()}
 for(const[i,f]of[['syHub',syHub],['syGabung',syGabung],['syPutus',syPutus],['sySekarang',async()=>{window._syErr='';await syncNow()}],['sySalin',()=>{const k=$('syKode');k.select();(navigator.clipboard?navigator.clipboard.writeText(k.value):Promise.reject()).then(()=>alert('Kode sambung disalin.'),()=>{document.execCommand('copy');alert('Kode sambung disalin.')})}]])if($(i))$(i).onclick=f;
+if($('syGabung2'))$('syGabung2').onclick=()=>syGabung('2');
+if($('syPutus')){const p0=syPutus;$('syPutus').onclick=async()=>{const p=prompt('PIN pemilik untuk memutus/mengganti kode sambung:');if(p===null)return;
+if(!(await cekPin(muatU().filter(u=>u.role==='pemilik'),p)))return alert('PIN pemilik salah.');p0()}}
 addEventListener('online',()=>syncSoon(500));addEventListener('offline',()=>syUi());document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncSoon(500)});setInterval(()=>{if(!document.hidden)syncNow()},30000);
 syUi();if(SYC)syncSoon(800);
 </script></body></html>
