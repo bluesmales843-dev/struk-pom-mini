@@ -66,7 +66,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <main>
 
 <div id="vLogin" hidden>
-<section id="secSy" hidden><h2>Sambungkan ke toko online</h2><p class="catatan">Tempel kode sambung dari HP pemilik (Pengaturan → Sinkron online).</p><label>Kode sambung<textarea id="syJ" rows="3" autocomplete="off" style="width:100%;padding:13px;font-size:14px;margin-top:5px;border:1.5px solid #e2e8f0;border-radius:12px;background:#f8fafc"></textarea></label><button type="button" id="syGabung" class="sek">🔗 Sambungkan</button><p class="galat" id="syJGalat"></p></section>
+<section id="secSy" hidden><h2>Sambungkan ke toko online</h2><p class="catatan">Tempel kode sambung dari HP pemilik (Pengaturan → Sinkron online).</p><label>Kode sambung<textarea id="syJ" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;padding:13px;font-size:14px;margin-top:5px;border:1.5px solid #e2e8f0;border-radius:12px;background:#f8fafc"></textarea></label><button type="button" id="syTempel" class="sek">📋 Tempel dari salinan</button><button type="button" id="syGabung" class="sek">🔗 Sambungkan</button><p class="galat" id="syJGalat"></p></section>
 <section id="secKosong" hidden><h2>Belum ada kasir</h2>
 <p class="catatan">Minta pemilik menambahkan akun kasir lewat aplikasi pemilik (Pengaturan → Pengguna), lalu buka ulang halaman ini.</p></section>
 <section id="secMasuk" hidden><h2>Masuk kasir</h2>
@@ -92,7 +92,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <section><h2>Printer Bluetooth</h2>
 <p class="catatan" id="statusPr">Belum terhubung.</p>
 <button type="button" id="cari" class="sek">🔍 Cari printer</button></section>
-<section><h2>Sinkron online</h2><p class="catatan" id="syStat"></p><button type="button" id="sySekarang" class="sek">🔄 Sinkron sekarang</button><button type="button" id="syPutus" class="sek" hidden>🔁 Ganti / putuskan kode sambung (PIN pemilik)</button><div id="syFormK" hidden><p class="catatan">Tempel kode sambung dari HP pemilik (Pengaturan → Sinkron online).</p><label>Kode sambung<textarea id="syJ2" rows="3" autocomplete="off" style="width:100%;padding:13px;font-size:14px;margin-top:5px;border:1.5px solid #e2e8f0;border-radius:12px;background:#f8fafc"></textarea></label><button type="button" id="syGabung2" class="sek">🔗 Sambungkan</button><p class="galat" id="syJGalat2"></p></div></section>
+<section><h2>Sinkron online</h2><p class="catatan" id="syStat"></p><button type="button" id="sySekarang" class="sek">🔄 Sinkron sekarang</button><button type="button" id="syPutus" class="sek" hidden>🔁 Ganti / putuskan kode sambung (PIN pemilik)</button><div id="syFormK" hidden><p class="catatan">Tempel kode sambung dari HP pemilik (Pengaturan → Sinkron online).</p><label>Kode sambung<textarea id="syJ2" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;padding:13px;font-size:14px;margin-top:5px;border:1.5px solid #e2e8f0;border-radius:12px;background:#f8fafc"></textarea></label><button type="button" id="syTempel2" class="sek">📋 Tempel dari salinan</button><button type="button" id="syGabung2" class="sek">🔗 Sambungkan</button><p class="galat" id="syJGalat2"></p></div></section>
 </div>
 
 <div id="vBayar" hidden>
@@ -418,7 +418,11 @@ async function syHub(){const u=$('syU').value.trim(),k=$('syK').value.trim(),e=$
 if(!/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)[:\/]/.test(u))return e.textContent='Project URL harus diawali https://';if(k.length<20)return e.textContent='Isi anon / publishable key dari Supabase.';
 SYC={u,k,s:syRnd()+syRnd()};const t=await syTest();if(!t.ok){SYC=null;return e.textContent=t.m}
 jset(SYK,SYC);localStorage.removeItem(SYM);e.textContent='';await syncNow();syUi()}
-async function syGabung(s){s=typeof s==='string'?s:'';const e=$('syJGalat'+s);e.textContent='';let c;try{c=JSON.parse(atob($('syJ'+s).value.trim().replace(/^PM1\./,'')))}catch(x){return e.textContent='Kode sambung tidak valid. Salin ulang dari HP pemilik.'}
+function syParse(raw){let t=String(raw||'');const i=t.search(/PM1\./i);if(i>=0)t=t.slice(i+4);
+t=t.replace(/[^A-Za-z0-9+\/_=-]/g,'').replace(/-/g,'+').replace(/_/g,'/').replace(/=+$/,'');
+for(let c=0;c<=60&&c<t.length;c++){let x=t.slice(0,t.length-c);while(x.length%4)x+='=';try{const o=JSON.parse(atob(x));if(o&&typeof o=='object')return o}catch(e){}}
+throw new Error('kode')}
+async function syGabung(s){s=typeof s==='string'?s:'';const e=$('syJGalat'+s);e.textContent='';let c;try{c=syParse($('syJ'+s).value)}catch(x){return e.textContent='Kode sambung tidak valid. Pastikan kode disalin lengkap dari HP pemilik (tombol Salin kode sambung), lalu tempel lagi.'}
 if(!c||!/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)[:\/]/.test(c.u||'')||!c.k||String(c.s||'').length<24)return e.textContent='Kode sambung tidak valid.';
 SYC={u:c.u,k:c.k,s:c.s};const t=await syTest();if(!t.ok){SYC=null;return e.textContent=t.m}
 if(!t.n){SYC=null;return e.textContent='Toko belum punya data. Hubungkan dulu dari HP pemilik.'}
@@ -427,6 +431,7 @@ jset(SYK,SYC);localStorage.removeItem(SYM);await syncNow();syRefresh();layar();s
 function syPutus(){if(!confirm('Putuskan sinkron? Data di HP ini tetap ada, tetapi tidak lagi terkirim.'))return;SYC=null;localStorage.removeItem(SYK);localStorage.removeItem(SYM);syUi()}
 for(const[i,f]of[['syHub',syHub],['syGabung',syGabung],['syPutus',syPutus],['sySekarang',async()=>{window._syErr='';await syncNow()}],['sySalin',()=>{const k=$('syKode');k.select();(navigator.clipboard?navigator.clipboard.writeText(k.value):Promise.reject()).then(()=>alert('Kode sambung disalin.'),()=>{document.execCommand('copy');alert('Kode sambung disalin.')})}]])if($(i))$(i).onclick=f;
 if($('syGabung2'))$('syGabung2').onclick=()=>syGabung('2');
+for(const[b,t]of[['syTempel','syJ'],['syTempel2','syJ2']])if($(b))$(b).onclick=async()=>{try{$(t).value=await navigator.clipboard.readText()}catch(e){alert('Tidak bisa membaca salinan otomatis. Tekan lama di kolom kode lalu pilih Tempel.')}};
 if($('syPutus')){const p0=syPutus;$('syPutus').onclick=async()=>{const p=prompt('PIN pemilik untuk memutus/mengganti kode sambung:');if(p===null)return;
 if(!(await cekPin(muatU().filter(u=>u.role==='pemilik'),p)))return alert('PIN pemilik salah.');p0()}}
 addEventListener('online',()=>syncSoon(500));addEventListener('offline',()=>syUi());document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncSoon(500)});setInterval(()=>{if(!document.hidden)syncNow()},30000);
