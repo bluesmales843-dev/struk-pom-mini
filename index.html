@@ -190,7 +190,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <button type="button" id="tesRaw" class="sek">🖨️ Tes cetak via RawBT</button>
 <p class="catatan">Nyalakan printer dan Bluetooth HP, lalu ketuk Cari printer dan pilih printer Anda dari daftar. Pilihan diingat untuk cetak berikutnya. Bila printer tidak muncul di daftar, printer mungkin Bluetooth biasa (bukan BLE) — cetak tetap bisa lewat RawBT. Printer RPP02: matikan printer, lalu tahan tombol power sampai lampu berkedip cepat (mode pairing), baru ketuk Cari printer.</p>
 </section>
-<p class="catatan" style="text-align:center">Versi aplikasi v1.15</p>
+<p class="catatan" style="text-align:center">Versi aplikasi v1.16</p>
 </div>
 
 <div id="vStok" hidden>
@@ -601,7 +601,7 @@ $('pvCetak').onclick=async()=>{
   try{await kirim(t);$('pvInfo').textContent='Struk dicetak.'}
   catch(e){const msg=e.name==='NotFoundError'?'printer belum dipilih (atur di Pengaturan → Printer Bluetooth)':e.message;
     $('pvInfo').textContent='Gagal: '+msg;
-    if(e.name!=='NotFoundError'&&confirm('Cetak langsung gagal ('+msg+'). Coba lewat aplikasi RawBT?')){lewatRawBT(t);$('pvInfo').textContent='Struk dikirim ke RawBT.'}}
+    if(confirm('Cetak langsung gagal ('+msg+'). Coba lewat aplikasi RawBT?')){lewatRawBT(t);$('pvInfo').textContent='Struk dikirim ke RawBT.'}}
 };
 function renderStruk(){
   const l=$('daftarStruk');l.textContent='';
@@ -748,7 +748,7 @@ $('bayarCetak').onclick=async()=>{
     const msg=e.name==='NotFoundError'?'printer belum dipilih':e.message;
     status('Gagal: '+msg);
     $('gbr').hidden=false;$('bGalat').textContent='Transaksi sudah tercatat, tetapi cetak gagal: '+msg+'. Ketuk tombol lagi untuk cetak ulang.';
-    if(e.name!=='NotFoundError'&&confirm('Cetak langsung gagal ('+msg+'). Coba lewat aplikasi RawBT?')){lewatRawBT(t);selesai('Struk dikirim ke RawBT')}
+    if(confirm('Cetak langsung gagal ('+msg+'). Coba lewat aplikasi RawBT?')){lewatRawBT(t);selesai('Struk dikirim ke RawBT')}
   }
 };
 if(navigator.bluetooth)sambung(false).catch(()=>{});

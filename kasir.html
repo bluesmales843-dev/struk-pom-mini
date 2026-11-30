@@ -103,7 +103,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <button type="button" id="cari" class="sek">🔍 Cari printer</button>
 <button type="button" id="tesRaw" class="sek">🖨️ Tes cetak via RawBT</button></section>
 <section><h2>Sinkron online</h2><p class="catatan" id="syStat"></p><button type="button" id="sySekarang" class="sek">🔄 Sinkron sekarang</button><button type="button" id="syPutus" class="sek" hidden>🔁 Ganti / putuskan kode sambung (PIN pemilik)</button><div id="syFormK" hidden><p class="catatan">Tempel kode sambung dari HP pemilik (Pengaturan → Sinkron online).</p><label>Kode sambung<textarea id="syJ2" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;padding:13px;font-size:14px;margin-top:5px;border:1.5px solid #e2e8f0;border-radius:12px;background:#f8fafc"></textarea></label><button type="button" id="syTempel2" class="sek">📋 Tempel dari salinan</button><button type="button" id="syGabung2" class="sek">🔗 Sambungkan</button><p class="galat" id="syJGalat2"></p></div></section>
-<p class="catatan" style="text-align:center">Versi aplikasi v1.8</p>
+<p class="catatan" style="text-align:center">Versi aplikasi v1.9</p>
 </div>
 
 <div id="vBayar" hidden>
@@ -402,7 +402,7 @@ $('bayarCetak').onclick=async()=>{
     status('Gagal: '+msg);
     $('gbr').hidden=false;
     $('bGalat').textContent='Transaksi sudah tercatat, tetapi cetak gagal: '+msg+'. Ketuk tombol lagi untuk cetak ulang.';
-    if(e.name!=='NotFoundError'&&confirm('Cetak langsung gagal ('+msg+'). Coba lewat aplikasi RawBT?')){lewatRawBT(t);selesai('Struk dikirim ke RawBT')}
+    if(confirm('Cetak langsung gagal ('+msg+'). Coba lewat aplikasi RawBT?')){lewatRawBT(t);selesai('Struk dikirim ke RawBT')}
   }
 };
 if(navigator.bluetooth)sambung(false).catch(()=>{});
