@@ -188,9 +188,10 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <p class="catatan" id="statusPr">Belum terhubung.</p>
 <button type="button" id="cari" class="sek">🔍 Cari printer</button>
 <button type="button" id="tesRaw" class="sek">🖨️ Tes cetak via RawBT</button>
+<label><input type="checkbox" id="ckRaw"> Selalu cetak lewat RawBT (printer Bluetooth biasa seperti RPP02 — lewati "Cari printer")</label>
 <p class="catatan">Nyalakan printer dan Bluetooth HP, lalu ketuk Cari printer dan pilih printer Anda dari daftar. Pilihan diingat untuk cetak berikutnya. Bila printer tidak muncul di daftar, printer mungkin Bluetooth biasa (bukan BLE) — cetak tetap bisa lewat RawBT. Printer RPP02: matikan printer, lalu tahan tombol power sampai lampu berkedip cepat (mode pairing), baru ketuk Cari printer.</p>
 </section>
-<p class="catatan" style="text-align:center">Versi aplikasi v1.16</p>
+<p class="catatan" style="text-align:center">Versi aplikasi v1.17</p>
 </div>
 
 <div id="vStok" hidden>
@@ -598,7 +599,7 @@ $('pvTutup').onclick=tutupStruk;
 $('pvWa').onclick=()=>bagikanGambar(pvX);
 $('pvCetak').onclick=async()=>{
   if(!pvX)return;const t=susun(pvX.dd,pvX.w);$('pvInfo').textContent='Mencetak...';
-  try{await kirim(t);$('pvInfo').textContent='Struk dicetak.'}
+  try{const via=await kirim(t);$('pvInfo').textContent=via==='rawbt'?'Struk dikirim ke RawBT.':'Struk dicetak.'}
   catch(e){const msg=e.name==='NotFoundError'?'printer belum dipilih (atur di Pengaturan → Printer Bluetooth)':e.message;
     $('pvInfo').textContent='Gagal: '+msg;
     if(confirm('Cetak langsung gagal ('+msg+'). Coba lewat aplikasi RawBT?')){lewatRawBT(t);$('pvInfo').textContent='Struk dikirim ke RawBT.'}}
@@ -694,6 +695,7 @@ async function sambung(pilih){
   return kar;
 }
 async function kirim(teks){
+  if(caraRaw()){lewatRawBT(teks);return 'rawbt'}
   const k=await sambung(true);
   const b=new TextEncoder().encode('\x1b@'+teks+'\n\n\n\n');
   for(let i=0;i<b.length;i+=100){
@@ -707,7 +709,10 @@ function lewatRawBT(t){
   a.href='intent:base64,'+btoa('\x1b@'+t+'\n\n\n\n')+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dru.a402d.rawbtprinter;end;';
   document.body.appendChild(a);a.click();a.remove();
 }
+const caraRaw=()=>{try{return localStorage.getItem('cetakRaw')==='1'}catch(e){return false}};
 $('tesRaw').onclick=()=>lewatRawBT('TES PRINTER\n'+(bersih($('nama').value)||'Pom Mini')+'\nPrinter terhubung dengan baik.\n');
+try{$('ckRaw').checked=caraRaw()}catch(e){}
+$('ckRaw').onchange=()=>{try{localStorage.setItem('cetakRaw',$('ckRaw').checked?'1':'0')}catch(e){}};
 $('cari').onclick=async()=>{
   if(!navigator.bluetooth){status('Browser ini tidak mendukung Bluetooth langsung. Buka aplikasi lewat Chrome di HP ini.');return}
   status('Mencari printer... pilih printer dari daftar yang muncul.');
@@ -743,7 +748,7 @@ $('bayarCetak').onclick=async()=>{
     lastG={dd,w:W0};$('gbrAkhir').hidden=false;$('gbr').hidden=true;trx=null;$('jumlah').value='';$('plat').value='';location.hash='#trx';layar();
     info(pesan+(dd.metode==='Tunai'&&kb>0?' • Kembalian '+rupiah(kb):''));
   };
-  try{await kirim(t);selesai('Struk dicetak')}
+  try{const via=await kirim(t);selesai(via==='rawbt'?'Struk dikirim ke RawBT':'Struk dicetak')}
   catch(e){
     const msg=e.name==='NotFoundError'?'printer belum dipilih':e.message;
     status('Gagal: '+msg);
@@ -777,7 +782,7 @@ $('gbrAkhir').onclick=()=>bagikanGambar(lastG);
 $('gbr').onclick=()=>bagikanGambar(trx?{dd:trx.dd,w:trx.w}:lastG);
 </script><script>
 /* ===== Sinkron online Supabase (offline-first) ===== */
-const SYK='syncCfg',SYM='syncMeta',SYF=['nama','alamat','produk','harga','tema'];
+const SYK='syncCfg',SYM='syncMeta',SYF=['nama','alamat','produk','harga','tema','cetakRaw'];
 const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const syRnd=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');

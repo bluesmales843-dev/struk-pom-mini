@@ -103,7 +103,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <button type="button" id="cari" class="sek">🔍 Cari printer</button>
 <button type="button" id="tesRaw" class="sek">🖨️ Tes cetak via RawBT</button></section>
 <section><h2>Sinkron online</h2><p class="catatan" id="syStat"></p><button type="button" id="sySekarang" class="sek">🔄 Sinkron sekarang</button><button type="button" id="syPutus" class="sek" hidden>🔁 Ganti / putuskan kode sambung (PIN pemilik)</button><div id="syFormK" hidden><p class="catatan">Tempel kode sambung dari HP pemilik (Pengaturan → Sinkron online).</p><label>Kode sambung<textarea id="syJ2" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;padding:13px;font-size:14px;margin-top:5px;border:1.5px solid #e2e8f0;border-radius:12px;background:#f8fafc"></textarea></label><button type="button" id="syTempel2" class="sek">📋 Tempel dari salinan</button><button type="button" id="syGabung2" class="sek">🔗 Sambungkan</button><p class="galat" id="syJGalat2"></p></div></section>
-<p class="catatan" style="text-align:center">Versi aplikasi v1.9</p>
+<p class="catatan" style="text-align:center">Versi aplikasi v1.10</p>
 </div>
 
 <div id="vBayar" hidden>
@@ -344,7 +344,9 @@ async function sambung(pilih){
   status('Terhubung: '+(pr.name||'printer'));
   return kar;
 }
+const caraRaw=()=>{try{return localStorage.getItem('cetakRaw')==='1'}catch(e){return false}};
 async function kirim(teks){
+  if(caraRaw()){lewatRawBT(teks);return 'rawbt'}
   const k=await sambung(true);
   const b=new TextEncoder().encode('\x1b@'+teks+'\n\n\n\n');
   for(let i=0;i<b.length;i+=100){
@@ -396,7 +398,7 @@ $('bayarCetak').onclick=async()=>{
   if(!buatTrx())return;
   $('bGalat').textContent='';
   const {t}=trx,selesai=selesaiTrx;
-  try{await kirim(t);selesai('Struk dicetak')}
+  try{const via=await kirim(t);selesai(via==='rawbt'?'Struk dikirim ke RawBT':'Struk dicetak')}
   catch(e){
     const msg=e.name==='NotFoundError'?'printer belum dipilih':e.message;
     status('Gagal: '+msg);
@@ -431,7 +433,7 @@ $('gbrAkhir').onclick=()=>bagikanGambar(lastG);
 $('gbr').onclick=()=>bagikanGambar(trx?{dd:trx.dd,w:trx.w}:lastG);
 </script><script>
 /* ===== Sinkron online Supabase (offline-first) ===== */
-const SYK='syncCfg',SYM='syncMeta',SYF=['nama','alamat','produk','harga','tema'];
+const SYK='syncCfg',SYM='syncMeta',SYF=['nama','alamat','produk','harga','tema','cetakRaw'];
 const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const syRnd=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');
