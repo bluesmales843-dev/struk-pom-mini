@@ -77,7 +77,6 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 .kartuGrafik{margin-top:12px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px 10px 6px;box-shadow:0 4px 14px #1e293b0d;animation:naik .5s .08s ease both}
 .judulKecil{font-size:13px;font-weight:700;color:#334155;padding:0 4px 6px}
 .ringkasGrafik{font-size:12px;color:#64748b;padding:0 4px 8px}
-.kartuDetail{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:13px 14px;font-size:13px;font-weight:700;color:#4338ca;text-decoration:none;box-shadow:0 4px 12px #1e293b0d;animation:naik .5s .2s ease both}
 .peringatan{margin-top:12px;padding:12px;border-radius:14px;font-size:13px;font-weight:600;line-height:1.45;animation:naik .5s .14s ease both}
 .peringatan.kuning{background:#fef3c7;color:#92400e}
 .peringatan.merah{background:#fee2e2;color:#991b1b}
@@ -180,7 +179,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <button type="button" id="cari" class="sek">🔍 Cari printer</button>
 <p class="catatan">Nyalakan printer dan Bluetooth HP, lalu ketuk Cari printer dan pilih printer Anda dari daftar. Pilihan diingat untuk cetak berikutnya.</p>
 </section>
-<p class="catatan" style="text-align:center">Versi aplikasi v1.8</p>
+<p class="catatan" style="text-align:center">Versi aplikasi v1.9</p>
 </div>
 
 <div id="vStok" hidden>
@@ -465,8 +464,7 @@ function renderKartu(){
   +'<div class="heroTgl">'+tgl+'</div></div>'
   +'<div class="kpiGrid"><div><span class="ikonKpi biru">🛢️</span><small>Stok saat ini</small><b class="'+(st<0?'merah':'')+'">'+lit(st)+' L</b></div><div><span class="ikonKpi langit">⛽</span><small>Liter keluar</small><b>'+lit(kL)+' L</b></div><div><span class="ikonKpi hijau">💰</span><small>Laba bersih hari ini</small><b class="'+(laba<0?'merah':'hijau')+'">'+(laba<0?'-':'')+rupiah(Math.abs(laba))+'</b></div></div>'
   +'<div class="kartuGrafik"><div class="judulKecil">Penjualan 7 hari terakhir</div><div class="ringkasGrafik">Total 7 hari: '+rupiah(tot7)+' • '+lit(lit7)+' L</div>'+svgGrafik(s)+'</div>'
-  +peringatan
-  +'<a class="kartuDetail" href="#stok"><span>📦 Lihat detail stok dan keuangan</span><span>→</span></a>';
+  +peringatan;
 }
 function renderKel(){
   const tb=$('tblKel');if(!tb)return;const a=muatKel();tb.textContent='';
