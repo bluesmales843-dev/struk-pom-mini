@@ -50,13 +50,16 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 .baris span{flex:1}
 /* ===== Dashboard modern v1.2 ===== */
 @keyframes naik{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.hero{position:relative;overflow:hidden;background:linear-gradient(140deg,#1e1b4b 0%,#312e81 48%,#4f46e5 100%);border-radius:20px;padding:20px 18px 18px;color:#fff;box-shadow:0 14px 32px #312e8155;animation:naik .5s ease both}
+.hero{position:relative;overflow:hidden;background:linear-gradient(140deg,#1e1b4b 0%,#312e81 48%,#4f46e5 100%);border-radius:20px;padding:26px 22px 22px;color:#fff;box-shadow:0 14px 32px #312e8155;animation:naik .5s ease both}
 .heroGlow{position:absolute;border-radius:50%;filter:blur(26px);pointer-events:none}
-.heroGlow.g1{width:160px;height:160px;background:#0ea5e9;opacity:.5;top:-70px;right:-30px}
-.heroGlow.g2{width:120px;height:120px;background:#8b5cf6;opacity:.45;bottom:-60px;left:-25px}
+.heroGlow.g1{width:200px;height:200px;background:#0ea5e9;opacity:.6;top:-80px;right:-40px}
+.heroGlow.g2{width:150px;height:150px;background:#8b5cf6;opacity:.5;bottom:-70px;left:-30px}
+.heroLogo{position:absolute;right:4px;top:50%;transform:translateY(-50%) rotate(-8deg);font-size:110px;line-height:1;opacity:.14;pointer-events:none}
+.heroKilat{position:absolute;top:0;bottom:0;width:90px;background:linear-gradient(100deg,transparent,#ffffff26,transparent);transform:skewX(-18deg);animation:kilat 5.5s ease-in-out infinite;pointer-events:none}
+@keyframes kilat{0%,60%{left:-130px}95%,100%{left:110%}}
 .heroAtas{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .hero small{font-size:12px;opacity:.85}
-.heroAngka{font-size:34px;font-weight:800;margin:4px 0 2px;line-height:1.1;letter-spacing:-.5px}
+.heroAngka{font-size:42px;font-weight:800;margin:6px 0 4px;line-height:1.1;letter-spacing:-.5px}
 .heroSub{font-size:12px;opacity:.9}
 .heroTgl{position:relative;font-size:11px;opacity:.7;margin-top:10px}
 .dbadge{flex:none;background:#ffffff22;border:1px solid #ffffff55;padding:5px 9px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap}
@@ -177,7 +180,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <button type="button" id="cari" class="sek">🔍 Cari printer</button>
 <p class="catatan">Nyalakan printer dan Bluetooth HP, lalu ketuk Cari printer dan pilih printer Anda dari daftar. Pilihan diingat untuk cetak berikutnya.</p>
 </section>
-<p class="catatan" style="text-align:center">Versi aplikasi v1.7</p>
+<p class="catatan" style="text-align:center">Versi aplikasi v1.8</p>
 </div>
 
 <div id="vStok" hidden>
@@ -458,7 +461,7 @@ function renderKartu(){
   else if(rata>0)peringatan='<div class="peringatan hijau">✓ Stok aman untuk ±'+Math.floor(sisa)+' hari ke depan.</div>';
   const tgl=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   $('dashBody').innerHTML=
-  '<div class="hero"><div class="heroGlow g1"></div><div class="heroGlow g2"></div><div class="heroAtas"><div><small>Uang masuk hari ini</small><div class="heroAngka">'+rupiah(mHari)+'</div><div class="heroSub">'+nTrx+' transaksi • '+lit(kL)+' L terjual</div></div>'+badge+'</div>'
+  '<div class="hero"><div class="heroGlow g1"></div><div class="heroGlow g2"></div><div class="heroLogo">⛽</div><div class="heroKilat"></div><div class="heroAtas"><div><small>Uang masuk hari ini</small><div class="heroAngka">'+rupiah(mHari)+'</div><div class="heroSub">'+nTrx+' transaksi • '+lit(kL)+' L terjual'+(nTrx>0?' • rata-rata '+rupiah(mHari/nTrx):'')+'</div></div>'+badge+'</div>'
   +'<div class="heroTgl">'+tgl+'</div></div>'
   +'<div class="kpiGrid"><div><span class="ikonKpi biru">🛢️</span><small>Stok saat ini</small><b class="'+(st<0?'merah':'')+'">'+lit(st)+' L</b></div><div><span class="ikonKpi langit">⛽</span><small>Liter keluar</small><b>'+lit(kL)+' L</b></div><div><span class="ikonKpi hijau">💰</span><small>Laba bersih hari ini</small><b class="'+(laba<0?'merah':'hijau')+'">'+(laba<0?'-':'')+rupiah(Math.abs(laba))+'</b></div></div>'
   +'<div class="kartuGrafik"><div class="judulKecil">Penjualan 7 hari terakhir</div><div class="ringkasGrafik">Total 7 hari: '+rupiah(tot7)+' • '+lit(lit7)+' L</div>'+svgGrafik(s)+'</div>'
