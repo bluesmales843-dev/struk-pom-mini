@@ -187,9 +187,10 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <section><h2>Printer Bluetooth</h2>
 <p class="catatan" id="statusPr">Belum terhubung.</p>
 <button type="button" id="cari" class="sek">🔍 Cari printer</button>
-<p class="catatan">Nyalakan printer dan Bluetooth HP, lalu ketuk Cari printer dan pilih printer Anda dari daftar. Pilihan diingat untuk cetak berikutnya. Bila printer tidak muncul di daftar, printer mungkin Bluetooth biasa (bukan BLE) — cetak tetap bisa lewat RawBT.</p>
+<button type="button" id="tesRaw" class="sek">🖨️ Tes cetak via RawBT</button>
+<p class="catatan">Nyalakan printer dan Bluetooth HP, lalu ketuk Cari printer dan pilih printer Anda dari daftar. Pilihan diingat untuk cetak berikutnya. Bila printer tidak muncul di daftar, printer mungkin Bluetooth biasa (bukan BLE) — cetak tetap bisa lewat RawBT. Printer RPP02: matikan printer, lalu tahan tombol power sampai lampu berkedip cepat (mode pairing), baru ketuk Cari printer.</p>
 </section>
-<p class="catatan" style="text-align:center">Versi aplikasi v1.13</p>
+<p class="catatan" style="text-align:center">Versi aplikasi v1.14</p>
 </div>
 
 <div id="vStok" hidden>
@@ -703,10 +704,11 @@ function lewatRawBT(t){
   a.href='intent:base64,'+btoa('\x1b@'+t+'\n\n\n\n')+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dru.a402d.rawbtprinter;end;';
   document.body.appendChild(a);a.click();a.remove();
 }
+$('tesRaw').onclick=()=>lewatRawBT('TES PRINTER\n'+(bersih($('nama').value)||'Pom Mini')+'\nPrinter terhubung dengan baik.\n');
 $('cari').onclick=async()=>{
   status('Mencari printer... pilih printer dari daftar yang muncul.');
   try{pr=null;kar=null;await sambung(true)}
-  catch(e){status(e.name==='NotFoundError'?'Tidak ada printer dipilih.':e.name==='NetworkError'?'Gagal tersambung. Pastikan printer menyala dan tidak terhubung ke HP lain, lalu coba lagi.':e.name==='TimeoutError'?'Pencarian terlalu lama. Periksa: printer menyala, Bluetooth HP aktif, dan printer tidak terhubung ke HP lain. Printer Bluetooth biasa (bukan BLE) tidak muncul di daftar ini.':'Gagal: '+e.message)}
+  catch(e){status(e.name==='NotFoundError'?'Tidak ada printer dipilih.':e.name==='NetworkError'?'Gagal tersambung. Pastikan printer menyala dan tidak terhubung ke HP lain, lalu coba lagi.':e.name==='TimeoutError'?'Pencarian terlalu lama. Periksa: printer menyala, Bluetooth HP aktif, dan printer tidak terhubung ke HP lain. Coba mode pairing: tahan tombol power printer sampai lampu berkedip cepat. Printer Bluetooth biasa (bukan BLE) tidak muncul di daftar ini.':'Gagal: '+e.message)}
 };
 function info(t){$('info').textContent=t;setTimeout(()=>{$('info').textContent=''},6000)}
 $('cetak').onclick=()=>{

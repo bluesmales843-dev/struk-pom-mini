@@ -100,9 +100,10 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <section><h2>Pratinjau struk</h2><div class="struk pesan" id="lihat"></div></section>
 <section><h2>Printer Bluetooth</h2>
 <p class="catatan" id="statusPr">Belum terhubung.</p>
-<button type="button" id="cari" class="sek">🔍 Cari printer</button></section>
+<button type="button" id="cari" class="sek">🔍 Cari printer</button>
+<button type="button" id="tesRaw" class="sek">🖨️ Tes cetak via RawBT</button></section>
 <section><h2>Sinkron online</h2><p class="catatan" id="syStat"></p><button type="button" id="sySekarang" class="sek">🔄 Sinkron sekarang</button><button type="button" id="syPutus" class="sek" hidden>🔁 Ganti / putuskan kode sambung (PIN pemilik)</button><div id="syFormK" hidden><p class="catatan">Tempel kode sambung dari HP pemilik (Pengaturan → Sinkron online).</p><label>Kode sambung<textarea id="syJ2" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;padding:13px;font-size:14px;margin-top:5px;border:1.5px solid #e2e8f0;border-radius:12px;background:#f8fafc"></textarea></label><button type="button" id="syTempel2" class="sek">📋 Tempel dari salinan</button><button type="button" id="syGabung2" class="sek">🔗 Sambungkan</button><p class="galat" id="syJGalat2"></p></div></section>
-<p class="catatan" style="text-align:center">Versi aplikasi v1.6</p>
+<p class="catatan" style="text-align:center">Versi aplikasi v1.7</p>
 </div>
 
 <div id="vBayar" hidden>
@@ -354,10 +355,11 @@ function lewatRawBT(t){
   a.href='intent:base64,'+btoa('\x1b@'+t+'\n\n\n\n')+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dru.a402d.rawbtprinter;end;';
   document.body.appendChild(a);a.click();a.remove();
 }
+$('tesRaw').onclick=()=>lewatRawBT('TES PRINTER\n'+(bersih(ambil('nama'))||'Pom Mini')+'\nPrinter terhubung dengan baik.\n');
 $('cari').onclick=async()=>{
   status('Mencari printer... pilih printer dari daftar yang muncul.');
   try{pr=null;kar=null;await sambung(true)}
-  catch(e){status(e.name==='NotFoundError'?'Tidak ada printer dipilih.':e.name==='NetworkError'?'Gagal tersambung. Pastikan printer menyala dan tidak terhubung ke HP lain, lalu coba lagi.':e.name==='TimeoutError'?'Pencarian terlalu lama. Periksa: printer menyala, Bluetooth HP aktif, dan printer tidak terhubung ke HP lain. Printer Bluetooth biasa (bukan BLE) tidak muncul di daftar ini.':'Gagal: '+e.message)}
+  catch(e){status(e.name==='NotFoundError'?'Tidak ada printer dipilih.':e.name==='NetworkError'?'Gagal tersambung. Pastikan printer menyala dan tidak terhubung ke HP lain, lalu coba lagi.':e.name==='TimeoutError'?'Pencarian terlalu lama. Periksa: printer menyala, Bluetooth HP aktif, dan printer tidak terhubung ke HP lain. Coba mode pairing: tahan tombol power printer sampai lampu berkedip cepat. Printer Bluetooth biasa (bukan BLE) tidak muncul di daftar ini.':'Gagal: '+e.message)}
 };
 function info(t){$('info').textContent='✅ '+t;window.scrollTo(0,0);setTimeout(()=>{$('info').textContent=''},8000)}
 let trx=null;
