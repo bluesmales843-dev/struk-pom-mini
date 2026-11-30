@@ -190,7 +190,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <button type="button" id="tesRaw" class="sek">🖨️ Tes cetak via RawBT</button>
 <p class="catatan">Nyalakan printer dan Bluetooth HP, lalu ketuk Cari printer dan pilih printer Anda dari daftar. Pilihan diingat untuk cetak berikutnya. Bila printer tidak muncul di daftar, printer mungkin Bluetooth biasa (bukan BLE) — cetak tetap bisa lewat RawBT. Printer RPP02: matikan printer, lalu tahan tombol power sampai lampu berkedip cepat (mode pairing), baru ketuk Cari printer.</p>
 </section>
-<p class="catatan" style="text-align:center">Versi aplikasi v1.14</p>
+<p class="catatan" style="text-align:center">Versi aplikasi v1.15</p>
 </div>
 
 <div id="vStok" hidden>
@@ -674,6 +674,9 @@ async function sambung(pilih){
   if(!navigator.bluetooth)throw new Error('Bluetooth langsung tidak didukung di sini');
   if(!pr){
     if(pilih){
+      let diizinkan=true;
+      try{diizinkan=(await navigator.permissions.query({name:'bluetooth'})).state!=='denied'}catch(e){}
+      if(!diizinkan)throw Object.assign(new Error('Izin Bluetooth ditolak di HP ini. Aktifkan "Perangkat di sekitar" untuk Chrome di Pengaturan HP.'),{name:'NotAllowedError'});
       let t;const batas=new Promise((_,tolak)=>{t=setTimeout(()=>tolak(Object.assign(new Error('Pencarian printer terlalu lama'),{name:'TimeoutError'})),30000)});
       try{pr=await Promise.race([navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:SVC}),batas])}
       finally{clearTimeout(t)}
@@ -706,9 +709,10 @@ function lewatRawBT(t){
 }
 $('tesRaw').onclick=()=>lewatRawBT('TES PRINTER\n'+(bersih($('nama').value)||'Pom Mini')+'\nPrinter terhubung dengan baik.\n');
 $('cari').onclick=async()=>{
+  if(!navigator.bluetooth){status('Browser ini tidak mendukung Bluetooth langsung. Buka aplikasi lewat Chrome di HP ini.');return}
   status('Mencari printer... pilih printer dari daftar yang muncul.');
   try{pr=null;kar=null;await sambung(true)}
-  catch(e){status(e.name==='NotFoundError'?'Tidak ada printer dipilih.':e.name==='NetworkError'?'Gagal tersambung. Pastikan printer menyala dan tidak terhubung ke HP lain, lalu coba lagi.':e.name==='TimeoutError'?'Pencarian terlalu lama. Periksa: printer menyala, Bluetooth HP aktif, dan printer tidak terhubung ke HP lain. Coba mode pairing: tahan tombol power printer sampai lampu berkedip cepat. Printer Bluetooth biasa (bukan BLE) tidak muncul di daftar ini.':'Gagal: '+e.message)}
+  catch(e){status(e.name==='NotFoundError'?'Tidak ada printer dipilih.':e.name==='NotAllowedError'?e.message:e.name==='NetworkError'?'Gagal tersambung. Pastikan printer menyala dan tidak terhubung ke HP lain, lalu coba lagi.':e.name==='TimeoutError'?'Pencarian terlalu lama. Periksa: printer menyala, Bluetooth HP aktif, dan printer tidak terhubung ke HP lain. Coba mode pairing: tahan tombol power printer sampai lampu berkedip cepat. Printer Bluetooth biasa (bukan BLE) tidak muncul di daftar ini.':'Gagal: '+e.message)}
 };
 function info(t){$('info').textContent=t;setTimeout(()=>{$('info').textContent=''},6000)}
 $('cetak').onclick=()=>{
