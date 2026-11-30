@@ -44,27 +44,34 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 .info{color:#15803d;font-size:13px;font-weight:600;margin:0 0 8px;min-height:1em}
 .baris{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px}
 .baris span{flex:1}
-/* ===== Dashboard modern ===== */
-.hero{background:linear-gradient(135deg,#4f46e5,#0ea5e9);border-radius:16px;padding:18px;color:#fff;box-shadow:0 8px 24px #4f46e533}
-.heroAtas{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+/* ===== Dashboard modern v1.2 ===== */
+@keyframes naik{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.hero{position:relative;overflow:hidden;background:linear-gradient(140deg,#1e1b4b 0%,#312e81 48%,#4f46e5 100%);border-radius:20px;padding:20px 18px 18px;color:#fff;box-shadow:0 14px 32px #312e8155;animation:naik .5s ease both}
+.heroGlow{position:absolute;border-radius:50%;filter:blur(26px);pointer-events:none}
+.heroGlow.g1{width:160px;height:160px;background:#0ea5e9;opacity:.5;top:-70px;right:-30px}
+.heroGlow.g2{width:120px;height:120px;background:#8b5cf6;opacity:.45;bottom:-60px;left:-25px}
+.heroAtas{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .hero small{font-size:12px;opacity:.85}
-.heroAngka{font-size:30px;font-weight:800;margin:4px 0 2px;line-height:1.1}
+.heroAngka{font-size:34px;font-weight:800;margin:4px 0 2px;line-height:1.1;letter-spacing:-.5px}
 .heroSub{font-size:12px;opacity:.9}
-.dbadge{flex:none;background:#ffffff2e;border:1px solid #ffffff66;padding:5px 9px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap}
+.heroTgl{position:relative;font-size:11px;opacity:.7;margin-top:10px}
+.dbadge{flex:none;background:#ffffff22;border:1px solid #ffffff55;padding:5px 9px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap}
 .dbadge.turun{background:#fee2e2;color:#991b1b;border-color:#fecaca}
-.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
-.kpi div{background:#ffffff1f;border:1px solid #ffffff2e;border-radius:12px;padding:10px 4px;text-align:center}
-.kpi small{display:block;font-size:11px;opacity:.85;margin-bottom:3px}
-.kpi b{font-size:14px}
-.kpi b.merah{color:#fecaca}.kpi b.hijau{color:#bbf7d0}
-.kartuGrafik{margin-top:14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px 10px 4px}
+.kpiGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.kpiGrid>div{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px 4px 10px;text-align:center;box-shadow:0 4px 14px #1e293b10;animation:naik .5s ease both}
+.kpiGrid>div:nth-child(2){animation-delay:.06s}.kpiGrid>div:nth-child(3){animation-delay:.12s}
+.kpiGrid .ikonKpi{display:block;font-size:20px;margin-bottom:3px}
+.kpiGrid small{display:block;font-size:11px;color:#64748b;margin-bottom:2px}
+.kpiGrid b{font-size:14px;color:#0f172a}
+.kpiGrid b.merah{color:#dc2626}.kpiGrid b.hijau{color:#15803d}
+.kartuGrafik{margin-top:12px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px 10px 6px;box-shadow:0 4px 14px #1e293b0d;animation:naik .5s .08s ease both}
 .judulKecil{font-size:13px;font-weight:700;color:#334155;padding:0 4px 6px}
-.peringatan{margin-top:12px;padding:11px 12px;border-radius:12px;font-size:13px;font-weight:600;line-height:1.45}
+.peringatan{margin-top:12px;padding:12px;border-radius:14px;font-size:13px;font-weight:600;line-height:1.45;animation:naik .5s .14s ease both}
 .peringatan.kuning{background:#fef3c7;color:#92400e}
 .peringatan.merah{background:#fee2e2;color:#991b1b}
 .peringatan.hijau{background:#dcfce7;color:#166534}
-.aksiCepat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
-.aksiCepat button{background:#eef2ff;color:#4338ca;padding:11px 2px;font-size:17px;display:flex;flex-direction:column;gap:3px;align-items:center}
+.aksiCepat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;animation:naik .5s .2s ease both}
+.aksiCepat button{background:#fff;border:1px solid #e2e8f0;box-shadow:0 4px 12px #1e293b0d;color:#4338ca;padding:12px 2px;font-size:18px;display:flex;flex-direction:column;gap:4px;align-items:center}
 .aksiCepat span{font-size:11px;font-weight:700}
 .statCard{background:linear-gradient(180deg,#eef2ff,#fff 110px)}
 .struk{background:#fff;max-width:330px;margin:14px auto 22px;padding:20px 18px 24px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45;color:#1e293b;border-top:6px solid #4f46e5;border-radius:10px 10px 0 0;box-shadow:0 6px 18px #1e293b22;position:relative}
@@ -164,7 +171,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <button type="button" id="cari" class="sek">🔍 Cari printer</button>
 <p class="catatan">Nyalakan printer dan Bluetooth HP, lalu ketuk Cari printer dan pilih printer Anda dari daftar. Pilihan diingat untuk cetak berikutnya.</p>
 </section>
-<p class="catatan" style="text-align:center">Versi aplikasi v1.1</p>
+<p class="catatan" style="text-align:center">Versi aplikasi v1.2</p>
 </div>
 
 <div id="vStok" hidden>
@@ -408,15 +415,16 @@ function seri7(a){
   return out;
 }
 function svgGrafik(s){
-  const W=340,H=150,dasar=118,maks=Math.max(...s.map(x=>x.rp),1),bw=30,celah=(W-bw*7)/8,tinggi=88;
-  let bar='',lbl='';
+  const W=340,H=160,dasar=126,maks=Math.max(...s.map(x=>x.rp),1),bw=30,celah=(W-bw*7)/8,tinggi=96;
+  let bar='',lbl='',grid='';
+  for(const f of [0.25,0.5,0.75]){const y=dasar-tinggi*f;grid+='<line x1="8" y1="'+y.toFixed(1)+'" x2="'+(W-8)+'" y2="'+y.toFixed(1)+'" stroke="#eef2ff" stroke-width="1"/>';}
   s.forEach((x,i)=>{
     const h=Math.max(x.rp>0?6:0,x.rp/maks*tinggi),px=celah+i*(bw+celah),py=dasar-h,hariIni=i===6;
-    bar+='<rect x="'+px.toFixed(1)+'" y="'+py.toFixed(1)+'" width="'+bw+'" height="'+h.toFixed(1)+'" rx="7" fill="url(#gBar)" opacity="'+(hariIni?1:.45)+'"/>';
+    bar+='<rect x="'+px.toFixed(1)+'" y="'+py.toFixed(1)+'" width="'+bw+'" height="'+h.toFixed(1)+'" rx="7" fill="url(#gBar)" opacity="'+(hariIni?1:.45)+'"'+(hariIni?' filter="url(#fGlow)"':'')+'/>';
     if(x.rp>0)lbl+='<text x="'+(px+bw/2).toFixed(1)+'" y="'+(py-5).toFixed(1)+'" text-anchor="middle" font-size="10" font-weight="700" fill="#4338ca">'+shortRp(x.rp)+'</text>';
-    lbl+='<text x="'+(px+bw/2).toFixed(1)+'" y="136" text-anchor="middle" font-size="11" font-weight="'+(hariIni?700:400)+'" fill="'+(hariIni?'#312e81':'#64748b')+'">'+NAMA_HARI[x.d.getDay()]+'</text>';
+    lbl+='<text x="'+(px+bw/2).toFixed(1)+'" y="144" text-anchor="middle" font-size="11" font-weight="'+(hariIni?700:400)+'" fill="'+(hariIni?'#312e81':'#64748b')+'">'+NAMA_HARI[x.d.getDay()]+'</text>';
   });
-  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;display:block"><defs><linearGradient id="gBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs><line x1="8" y1="'+dasar+'" x2="'+(W-8)+'" y2="'+dasar+'" stroke="#e2e8f0" stroke-width="1.5"/>'+bar+lbl+'</svg>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;display:block"><defs><linearGradient id="gBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient><filter id="fGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+grid+'<line x1="8" y1="'+dasar+'" x2="'+(W-8)+'" y2="'+dasar+'" stroke="#e2e8f0" stroke-width="1.5"/>'+bar+lbl+'</svg>';
 }
 function renderKartu(){
   const a=muatLog(),kel=muatKel(),hari=new Date().toDateString();
@@ -433,9 +441,11 @@ function renderKartu(){
   if(st<0)peringatan='<div class="peringatan merah">⚠️ Stok minus '+lit(st)+' L — periksa riwayat stok, mungkin ada stok masuk yang belum dicatat.</div>';
   else if(st<20)peringatan='<div class="peringatan kuning">⚠️ Stok menipis: tinggal '+lit(st)+' L'+(rata>0?' — perkiraan habis ±'+(sisa<1?'kurang dari 1':Math.floor(sisa))+' hari':'')+'. Segera tambah stok.</div>';
   else if(rata>0)peringatan='<div class="peringatan hijau">✓ Stok aman untuk ±'+Math.floor(sisa)+' hari ke depan.</div>';
+  const tgl=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   $('dashBody').innerHTML=
-  '<div class="hero"><div class="heroAtas"><div><small>Uang masuk hari ini</small><div class="heroAngka">'+rupiah(mHari)+'</div><div class="heroSub">'+nTrx+' transaksi • '+lit(kL)+' L terjual</div></div>'+badge+'</div>'
-  +'<div class="kpi"><div><small>Stok saat ini</small><b class="'+(st<0?'merah':'')+'">'+lit(st)+' L</b></div><div><small>Liter keluar</small><b>'+lit(kL)+' L</b></div><div><small>Laba bersih hari ini</small><b class="'+(laba<0?'merah':'hijau')+'">'+(laba<0?'-':'')+rupiah(Math.abs(laba))+'</b></div></div></div>'
+  '<div class="hero"><div class="heroGlow g1"></div><div class="heroGlow g2"></div><div class="heroAtas"><div><small>Uang masuk hari ini</small><div class="heroAngka">'+rupiah(mHari)+'</div><div class="heroSub">'+nTrx+' transaksi • '+lit(kL)+' L terjual</div></div>'+badge+'</div>'
+  +'<div class="heroTgl">'+tgl+'</div></div>'
+  +'<div class="kpiGrid"><div><span class="ikonKpi">🛢️</span><small>Stok saat ini</small><b class="'+(st<0?'merah':'')+'">'+lit(st)+' L</b></div><div><span class="ikonKpi">⛽</span><small>Liter keluar</small><b>'+lit(kL)+' L</b></div><div><span class="ikonKpi">💰</span><small>Laba bersih hari ini</small><b class="'+(laba<0?'merah':'hijau')+'">'+(laba<0?'-':'')+rupiah(Math.abs(laba))+'</b></div></div>'
   +'<div class="kartuGrafik"><div class="judulKecil">Penjualan 7 hari terakhir</div>'+svgGrafik(s)+'</div>'
   +peringatan
   +'<div class="aksiCepat"><button type="button" data-h="#stok">➕<span>Tambah stok</span></button><button type="button" data-h="#stok">💸<span>Pengeluaran</span></button><button type="button" data-h="#stok">🧾<span>Riwayat struk</span></button><button type="button" data-h="#pengaturan">⚙️<span>Pengaturan</span></button></div>'
