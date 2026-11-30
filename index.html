@@ -10,7 +10,7 @@ header{position:relative;background:linear-gradient(135deg,#4f46e5,#0ea5e9);colo
 header h1{margin:0;font-size:24px}header p{margin:6px 0 0;opacity:.9;font-size:14px}
 .ikon{position:absolute;top:16px;width:42px;height:42px;background:#ffffff33;color:#fff;font-size:20px;line-height:1;padding:0}
 #gear{right:16px}#back,#tbStok{left:16px}
-main{max-width:440px;margin:-36px auto 0;padding:0 16px 100px}
+main{max-width:440px;margin:-36px auto 0;padding:0 16px 140px}
 section{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 6px 20px #1e293b14}
 h2{font-size:15px;margin:0}
 .ringkas{margin:6px 0 0;font-size:12px;color:#64748b}
@@ -25,6 +25,9 @@ button:active{transform:scale(.97)}
 .cepat button{padding:11px 0;background:#eef2ff;color:#4338ca;font-size:14px}
 pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 8px;font-size:12px;width:fit-content;min-width:34ch;max-width:100%;margin:12px auto 0;overflow:auto}
 .bawah{position:fixed;bottom:0;left:0;right:0;padding:12px 16px;background:#ffffffee;border-top:1px solid #e2e8f0}
+.tabBawah{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:408px;margin:0 auto 10px}
+.tabBawah button{padding:11px 4px;font-size:14px;font-weight:700;color:#64748b;background:#f1f5f9;border:1.5px solid #e2e8f0;border-radius:12px}
+.tabBawah button.on{color:#fff;background:linear-gradient(135deg,#4f46e5,#0ea5e9);border-color:transparent;box-shadow:0 6px 16px #4f46e544}
 #cetak,#simpan,#bayarCetak,.utama{display:block;width:100%;max-width:408px;margin:auto;padding:16px;font-size:18px;color:#fff;background:linear-gradient(135deg,#4f46e5,#0ea5e9)}
 .utama{margin-top:14px}
 .sek{display:block;width:100%;margin-top:12px;padding:14px;font-size:16px;background:#eef2ff;color:#4338ca}
@@ -123,6 +126,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 
 <div id="vUtama" hidden>
 <section id="kartuUang" hidden><div id="dashBody"></div></section>
+<div id="tabTrx" hidden>
 <section><h2>Transaksi</h2>
 <p class="ringkas" id="akun"><span id="akunNama"></span> • <a href="#" id="keluar">Keluar</a></p>
 <p class="ringkas" id="ringkas"></p>
@@ -132,6 +136,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 </section>
 <p class="info" id="info"></p><button type="button" id="gbrAkhir" class="sek" hidden>🖼️ Bagikan gambar struk terakhir</button>
 <section><h2>Pratinjau struk</h2><div class="struk pesan" id="lihat"></div></section>
+</div>
 </div>
 
 <div id="vBayar" hidden>
@@ -171,7 +176,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <button type="button" id="cari" class="sek">🔍 Cari printer</button>
 <p class="catatan">Nyalakan printer dan Bluetooth HP, lalu ketuk Cari printer dan pilih printer Anda dari daftar. Pilihan diingat untuk cetak berikutnya.</p>
 </section>
-<p class="catatan" style="text-align:center">Versi aplikasi v1.2</p>
+<p class="catatan" style="text-align:center">Versi aplikasi v1.3</p>
 </div>
 
 <div id="vStok" hidden>
@@ -204,7 +209,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <button type="button" id="pvWa" class="sek" style="margin:0">💬 Bagikan ke WhatsApp</button>
 <button type="button" id="pvCetak" class="sek" style="margin:0">🖨️ Cetak struk</button>
 <button type="button" id="pvTutup" class="tutup">Tutup</button></div><p class="info" id="pvInfo" style="color:#fff;margin-top:10px;text-align:center"></p></div></div>
-<div class="bawah"><button id="cetak" hidden>💳 Bayar</button><button id="bayarCetak" hidden>🖨️ Bayar dan cetak struk</button><button id="simpan" hidden>💾 Simpan</button></div>
+<div class="bawah"><div class="tabBawah" id="tabBawah" hidden><button type="button" id="tabDashBtn" class="on">📊 Dashboard</button><button type="button" id="tabTrxBtn">⛽ Transaksi</button></div><button id="cetak" hidden>💳 Bayar</button><button id="bayarCetak" hidden>🖨️ Bayar dan cetak struk</button><button id="simpan" hidden>💾 Simpan</button></div>
 <script>
 const W=32, $=id=>document.getElementById(id);
 const rupiah=n=>'Rp'+Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
@@ -306,11 +311,14 @@ function layar(){
     if(v==='u'&&pemilik()&&(!bersih($('nama').value)||!($('harga').value>0))){v='p';history.replaceState(null,'','#pengaturan')}
   }
   const own=pemilik();
+  const tab=!own?'trx':(location.hash==='#trx'?'trx':'dash');
   $('vLogin').hidden=v!=='l';$('vUtama').hidden=v!=='u';$('vBayar').hidden=v!=='b';$('vSetting').hidden=v!=='p';$('vStok').hidden=v!=='s';
-  $('cetak').hidden=v!=='u';$('bayarCetak').hidden=v!=='b';$('simpan').hidden=v!=='p';
+  $('cetak').hidden=v!=='u'||tab!=='trx';$('bayarCetak').hidden=v!=='b';$('simpan').hidden=v!=='p';
+  $('tabBawah').hidden=v!=='u'||!own;
+  $('tabDashBtn').classList.toggle('on',tab==='dash');$('tabTrxBtn').classList.toggle('on',tab==='trx');
   document.querySelector('.bawah').hidden=(v==='s'||v==='l');
   $('gear').hidden=!(v==='u'&&own);$('tbStok').hidden=!(v==='u'&&own);$('back').hidden=(v==='u'||v==='l');
-  const J={u:['⛽ Struk Pom Mini','Isi, cek, lalu bayar'],b:['💳 Pembayaran','Terima uang, lalu cetak'],p:['⚙️ Pengaturan','Usaha, pengguna, dan printer'],s:['📦 Stok & keuangan','Stok, uang masuk, dan uang keluar'],l:['⛽ Struk Pom Mini','Masuk untuk melanjutkan']};
+  const J={u:tab==='trx'?['⛽ Struk Pom Mini','Isi, cek, lalu bayar']:['📊 Dashboard','Ringkasan usaha hari ini'],b:['💳 Pembayaran','Terima uang, lalu cetak'],p:['⚙️ Pengaturan','Usaha, pengguna, dan printer'],s:['📦 Stok & keuangan','Stok, uang masuk, dan uang keluar'],l:['⛽ Struk Pom Mini','Masuk untuk melanjutkan']};
   $('judul').textContent=J[v][0];$('sub').textContent=J[v][1];
   if(v==='l'){
     $('secSetup').hidden=ada;$('secMasuk').hidden=!ada;
@@ -321,13 +329,16 @@ function layar(){
   window.scrollTo(0,0);
   tampil();
   if(v==='s')renderStok();
-  $('kartuUang').hidden=!(v==='u'&&own);
+  $('kartuUang').hidden=!(v==='u'&&own&&tab==='dash');
+  $('tabTrx').hidden=!(v==='u'&&tab==='trx');
   if(v==='u'&&own)renderKartu();
   if(v==='p')renderUser();
   if(v==='b')tampilBayar();
 }
 for(const k of ['nama','alamat','produk','harga'])try{const v=localStorage.getItem(k);if(v!==null)$(k).value=v}catch(e){}
 window.addEventListener('hashchange',layar);
+$('tabDashBtn').onclick=()=>{location.hash='';layar()};
+$('tabTrxBtn').onclick=()=>{location.hash='#trx';layar()};
 document.addEventListener('input',tampil);
 
 $('sBuat').onclick=async()=>{
@@ -691,7 +702,7 @@ $('bayarCetak').onclick=async()=>{
   const {dd,h,t,w:W0}=trx;
   const selesai=pesan=>{
     const kb=dd.bayar-h.total;
-    lastG={dd,w:W0};$('gbrAkhir').hidden=false;$('gbr').hidden=true;trx=null;$('jumlah').value='';location.hash='';layar();
+    lastG={dd,w:W0};$('gbrAkhir').hidden=false;$('gbr').hidden=true;trx=null;$('jumlah').value='';location.hash='#trx';layar();
     info(pesan+(dd.metode==='Tunai'&&kb>0?' • Kembalian '+rupiah(kb):''));
   };
   try{await kirim(t);selesai('Struk dicetak')}
