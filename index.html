@@ -192,7 +192,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <label><input type="checkbox" id="ckRaw"> Selalu cetak lewat RawBT (printer Bluetooth biasa seperti RPP02 — lewati "Cari printer")</label>
 <p class="catatan">Nyalakan printer dan Bluetooth HP, lalu ketuk Cari printer dan pilih printer Anda dari daftar. Pilihan diingat untuk cetak berikutnya. Bila printer tidak muncul di daftar, printer mungkin Bluetooth biasa (bukan BLE) — cetak tetap bisa lewat RawBT. Printer RPP02: matikan printer, lalu tahan tombol power sampai lampu berkedip cepat (mode pairing), baru ketuk Cari printer.</p>
 </section>
-<p class="catatan" style="text-align:center">Versi aplikasi v1.20</p>
+<p class="catatan" style="text-align:center">Versi aplikasi v1.21</p>
 </div>
 
 <div id="vStok" hidden>
@@ -714,6 +714,16 @@ async function sambung(pilih){
   return kar;
 }
 async function kirim(teks){
+  if(window.AndroidPrint){
+    const s='\x1b@'+teks+'\n\n\n\n';
+    return await new Promise((resolve,reject)=>{
+      window.__nativePrintResult=function(r){
+        if(r==='ok')resolve('native');
+        else reject(new Error(r.indexOf('err:')===0?r.slice(4):r));
+      };
+      try{AndroidPrint.print(s)}catch(e){reject(e)}
+    });
+  }
   if(caraRaw()){lewatRawBT(teks);return 'rawbt'}
   const k=await sambung(true);
   const s='\x1b@'+teks+'\n\n\n\n',b=new Uint8Array(s.length);
@@ -730,10 +740,17 @@ function lewatRawBT(t){
   document.body.appendChild(a);a.click();a.remove();
 }
 const caraRaw=()=>{try{return localStorage.getItem('cetakRaw')==='1'}catch(e){return false}};
-$('tesRaw').onclick=()=>lewatRawBT(logoRaster+'TES PRINTER\n'+(bersih($('nama').value)||'Pom Mini')+'\nPrinter terhubung dengan baik.\n');
+$('tesRaw').onclick=()=>{
+  const t=logoRaster+'TES PRINTER\n'+(bersih($('nama').value)||'Pom Mini')+'\nPrinter terhubung dengan baik.\n';
+  if(window.AndroidPrint){kirim(t).then(()=>status('Tes cetak dikirim ke printer.')).catch(e=>status('Gagal: '+e.message));return}
+  lewatRawBT(t);
+};
 try{$('ckRaw').checked=caraRaw()}catch(e){}
 $('ckRaw').onchange=()=>{try{localStorage.setItem('cetakRaw',$('ckRaw').checked?'1':'0')}catch(e){}};
+if(window.AndroidPrint){try{$('cari').textContent='🔍 Pilih printer'}catch(e){}try{$('tesRaw').textContent='🖨️ Tes cetak'}catch(e){}try{$('ckRaw').closest('label').style.display='none'}catch(e){}try{const g=AndroidPrint.getPrinter();status(g?('Printer: '+g.split('|')[0]):'Belum ada printer dipilih. Ketuk "Pilih printer".')}catch(e){}}
+window.__nativePrinterPicked=function(nama){status(nama?('Printer dipilih: '+nama):'Tidak ada printer dipilih.')};
 $('cari').onclick=async()=>{
+  if(window.AndroidPrint){AndroidPrint.pickPrinter();return}
   if(!navigator.bluetooth){status('Browser ini tidak mendukung Bluetooth langsung. Buka aplikasi lewat Chrome di HP ini.');return}
   status('Mencari printer... pilih printer dari daftar yang muncul.');
   try{pr=null;kar=null;await sambung(true)}
