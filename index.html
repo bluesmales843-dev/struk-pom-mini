@@ -4,9 +4,13 @@
 <title>Struk Pom Mini</title>
 <style>
 *{box-sizing:border-box}
+:root{--a1:#4f46e5;--a2:#0ea5e9;--a3:#1e1b4b;--a4:#312e81;--tautan:#4338ca;--g1:#0ea5e9;--g2:#8b5cf6;--bayang:#312e8155;--ring:#4f46e533;--lembut:#eef2ff}
+body[data-tema="hijau"]{--a1:#059669;--a2:#10b981;--a3:#022c22;--a4:#065f46;--tautan:#047857;--g1:#34d399;--g2:#10b981;--bayang:#065f4655;--ring:#05966933;--lembut:#ecfdf5}
+body[data-tema="ungu"]{--a1:#7c3aed;--a2:#a855f7;--a3:#2e1065;--a4:#5b21b6;--tautan:#6d28d9;--g1:#c084fc;--g2:#8b5cf6;--bayang:#5b21b655;--ring:#7c3aed33;--lembut:#f5f3ff}
+body[data-tema="oranye"]{--a1:#ea580c;--a2:#f59e0b;--a3:#431407;--a4:#7c2d12;--tautan:#c2410c;--g1:#fbbf24;--g2:#f97316;--bayang:#7c2d1255;--ring:#ea580c33;--lembut:#fff7ed}
 [hidden]{display:none!important}
 body{font-family:system-ui,sans-serif;margin:0;background:#f1f4f9;color:#111827}
-header{position:relative;background:linear-gradient(135deg,#4f46e5,#0ea5e9);color:#fff;padding:24px 20px 56px;text-align:center}
+header{position:relative;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;padding:24px 20px 56px;text-align:center}
 header h1{margin:0;font-size:24px}header p{margin:6px 0 0;opacity:.9;font-size:14px}
 .ikon{position:absolute;top:16px;width:42px;height:42px;background:#ffffff33;color:#fff;font-size:20px;line-height:1;padding:0}
 #back{left:16px}
@@ -14,24 +18,24 @@ main{max-width:440px;margin:-36px auto 0;padding:0 16px 150px}
 section{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 6px 20px #1e293b14}
 h2{font-size:15px;margin:0}
 .ringkas{margin:6px 0 0;font-size:12px;color:#64748b}
-.ringkas a{color:#4338ca;font-weight:600;text-decoration:none}
+.ringkas a{color:var(--tautan);font-weight:600;text-decoration:none}
 label{display:block;margin-top:12px;font-size:13px;font-weight:600;color:#475569}
 input,select{width:100%;padding:13px;font-size:16px;margin-top:5px;border:1.5px solid #e2e8f0;border-radius:12px;background:#f8fafc;color:#111827}
-input:focus,select:focus{outline:0;border-color:#4f46e5;background:#fff;box-shadow:0 0 0 3px #4f46e533}
+input:focus,select:focus{outline:0;border-color:var(--a1);background:#fff;box-shadow:0 0 0 3px var(--ring)}
 #jumlah,#bBayar{font-size:24px;font-weight:700}
 .cepat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
 button{border:0;border-radius:12px;cursor:pointer;font-weight:700}
 button:active{transform:scale(.97)}
-.cepat button{padding:11px 0;background:#eef2ff;color:#4338ca;font-size:14px}
+.cepat button{padding:11px 0;background:var(--lembut);color:var(--tautan);font-size:14px}
 pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 8px;font-size:12px;width:fit-content;min-width:34ch;max-width:100%;margin:12px auto 0;overflow:auto}
 .bawah{position:fixed;bottom:0;left:0;right:0;padding:12px 16px;background:#ffffffee;border-top:1px solid #e2e8f0}
 .tabBawah{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:408px;margin:0 auto 10px}
 .tabBawah button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:9px 2px 8px;font-size:11px;line-height:1.2;font-weight:700;color:#64748b;background:#f1f5f9;border:1.5px solid #e2e8f0;border-radius:12px}
 .tabBawah .ikonTab{font-size:17px;line-height:1}
-.tabBawah button.on{color:#fff;background:linear-gradient(135deg,#4f46e5,#0ea5e9);border-color:transparent;box-shadow:0 6px 16px #4f46e544}
-#cetak,#simpan,#bayarCetak,.utama{display:block;width:100%;max-width:408px;margin:auto;padding:16px;font-size:18px;color:#fff;background:linear-gradient(135deg,#4f46e5,#0ea5e9)}
+.tabBawah button.on{color:#fff;background:linear-gradient(135deg,var(--a1),var(--a2));border-color:transparent;box-shadow:0 6px 16px var(--ring)}
+#cetak,#simpan,#bayarCetak,.utama{display:block;width:100%;max-width:408px;margin:auto;padding:16px;font-size:18px;color:#fff;background:linear-gradient(135deg,var(--a1),var(--a2))}
 .utama{margin-top:14px}
-.sek{display:block;width:100%;margin-top:12px;padding:14px;font-size:16px;background:#eef2ff;color:#4338ca}
+.sek{display:block;width:100%;margin-top:12px;padding:14px;font-size:16px;background:var(--lembut);color:var(--tautan)}
 .besar{font-size:32px;font-weight:800;margin:8px 0 0}
 .gulir{overflow-x:auto}
 .tbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}
@@ -50,10 +54,10 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 .baris span{flex:1}
 /* ===== Dashboard modern v1.2 ===== */
 @keyframes naik{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.hero{position:relative;overflow:hidden;background:linear-gradient(140deg,#1e1b4b 0%,#312e81 48%,#4f46e5 100%);border-radius:20px;padding:26px 22px 22px;color:#fff;box-shadow:0 14px 32px #312e8155;animation:naik .5s ease both}
+.hero{position:relative;overflow:hidden;background:linear-gradient(140deg,var(--a3) 0%,var(--a4) 48%,var(--a1) 100%);border-radius:20px;padding:26px 22px 22px;color:#fff;box-shadow:0 14px 32px var(--bayang);animation:naik .5s ease both}
 .heroGlow{position:absolute;border-radius:50%;filter:blur(26px);pointer-events:none}
-.heroGlow.g1{width:200px;height:200px;background:#0ea5e9;opacity:.6;top:-80px;right:-40px}
-.heroGlow.g2{width:150px;height:150px;background:#8b5cf6;opacity:.5;bottom:-70px;left:-30px}
+.heroGlow.g1{width:200px;height:200px;background:var(--g1);opacity:.6;top:-80px;right:-40px}
+.heroGlow.g2{width:150px;height:150px;background:var(--g2);opacity:.5;bottom:-70px;left:-30px}
 .heroLogo{position:absolute;right:4px;top:50%;transform:translateY(-50%) rotate(-8deg);font-size:110px;line-height:1;opacity:.14;pointer-events:none}
 .heroKilat{position:absolute;top:0;bottom:0;width:90px;background:linear-gradient(100deg,transparent,#ffffff26,transparent);transform:skewX(-18deg);animation:kilat 5.5s ease-in-out infinite;pointer-events:none}
 @keyframes kilat{0%,60%{left:-130px}95%,100%{left:110%}}
@@ -82,7 +86,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 .peringatan.merah{background:#fee2e2;color:#991b1b}
 .peringatan.hijau{background:#dcfce7;color:#166534}
 .statCard{background:linear-gradient(180deg,#eef2ff,#fff 110px)}
-.struk{background:#fff;max-width:330px;margin:14px auto 22px;padding:20px 18px 24px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45;color:#1e293b;border-top:6px solid #4f46e5;border-radius:10px 10px 0 0;box-shadow:0 6px 18px #1e293b22;position:relative}
+.struk{background:#fff;max-width:330px;margin:14px auto 22px;padding:20px 18px 24px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45;color:#1e293b;border-top:6px solid var(--a1);border-radius:10px 10px 0 0;box-shadow:0 6px 18px #1e293b22;position:relative}
 .struk::after{content:'';position:absolute;left:0;right:0;bottom:-10px;height:10px;background:linear-gradient(135deg,#fff 50%,transparent 50%) 0 0/14px 10px,linear-gradient(225deg,#fff 50%,transparent 50%) 0 0/14px 10px;filter:drop-shadow(0 3px 2px #1e293b18)}
 .struk .c{text-align:center}.struk .b{font-weight:700}
 .struk .jd{font-size:19px;font-weight:800;letter-spacing:.6px;color:#312e81;margin-bottom:2px}
@@ -100,7 +104,11 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 #pv .aksi{display:grid;gap:10px;margin-top:14px}
 #pv .aksi button{padding:15px;font-size:16px}
 #pv .tutup{background:#ffffff26;color:#fff}
-.kecil{padding:8px 12px;background:#eef2ff;color:#4338ca;font-size:13px}
+.kecil{padding:8px 12px;background:var(--lembut);color:var(--tautan);font-size:13px}
+.temaGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.temaBtn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border:1.5px solid #e2e8f0;border-radius:12px;background:#fff;font-size:12px;font-weight:700;color:#334155;cursor:pointer}
+.temaBtn.aktif{border-color:var(--a1);box-shadow:0 0 0 3px var(--ring)}
+.temaDot{width:26px;height:26px;border-radius:50%}
 </style></head><body>
 <header>
 <button type="button" id="back" class="ikon" aria-label="Kembali" hidden>←</button>
@@ -166,6 +174,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <label>Harga per liter (Rp)<input id="harga" type="number" min="0" inputmode="numeric"></label>
 <p class="catatan">Pengaturan ini tersimpan di HP, jadi cukup diisi sekali.</p>
 </section>
+<section><h2>🎨 Tema aplikasi</h2><div class="temaGrid" id="temaGrid"><button type="button" class="temaBtn" data-tema="biru"><span class="temaDot" style="background:linear-gradient(135deg,#4f46e5,#0ea5e9)"></span>Biru</button><button type="button" class="temaBtn" data-tema="hijau"><span class="temaDot" style="background:linear-gradient(135deg,#059669,#10b981)"></span>Hijau</button><button type="button" class="temaBtn" data-tema="ungu"><span class="temaDot" style="background:linear-gradient(135deg,#7c3aed,#a855f7)"></span>Ungu</button><button type="button" class="temaBtn" data-tema="oranye"><span class="temaDot" style="background:linear-gradient(135deg,#ea580c,#f59e0b)"></span>Oranye</button></div><p class="catatan">Tema mengubah warna kepala halaman, kartu utama, tombol, dan grafik.</p></section>
 <section><h2>Akun</h2><p class="catatan" id="akunSet"></p><button type="button" id="keluar2" class="sek">🚪 Keluar</button></section>
 <section id="secSync"><h2>Sinkron online</h2><p class="catatan" id="syStat">Belum terhubung. Data hanya tersimpan di HP ini.</p><div id="syForm"><label>Project URL Supabase<input id="syU" placeholder="https://xxxx.supabase.co" autocomplete="off"></label><label>Anon / publishable key<input id="syK" autocomplete="off"></label><button type="button" id="syHub" class="sek">🔗 Hubungkan HP ini (HP pertama)</button></div><div id="syOn" hidden><label>Kode sambung untuk HP kasir (rahasia, jangan dibagikan sembarangan)<textarea id="syKode" rows="3" autocomplete="off" style="width:100%;padding:13px;font-size:14px;margin-top:5px;border:1.5px solid #e2e8f0;border-radius:12px;background:#f8fafc" readonly></textarea></label><button type="button" id="sySalin" class="sek">📋 Salin kode sambung</button><button type="button" id="sySekarang" class="sek">🔄 Sinkron sekarang</button><button type="button" id="syPutus" class="sek">⛔ Putuskan sambungan</button></div><p class="galat" id="syGalat"></p></section>
 <section><h2>Pengguna</h2>
@@ -179,7 +188,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <button type="button" id="cari" class="sek">🔍 Cari printer</button>
 <p class="catatan">Nyalakan printer dan Bluetooth HP, lalu ketuk Cari printer dan pilih printer Anda dari daftar. Pilihan diingat untuk cetak berikutnya.</p>
 </section>
-<p class="catatan" style="text-align:center">Versi aplikasi v1.9</p>
+<p class="catatan" style="text-align:center">Versi aplikasi v1.10</p>
 </div>
 
 <div id="vStok" hidden>
@@ -346,6 +355,7 @@ $('tabDashBtn').onclick=()=>{location.hash='';layar()};
 $('tabTrxBtn').onclick=()=>{location.hash='#trx';layar()};
 $('tabStokBtn').onclick=()=>{location.hash='#stok';layar()};
 $('tabSetBtn').onclick=()=>{location.hash='#pengaturan';layar()};
+document.querySelectorAll('#temaGrid .temaBtn').forEach(b=>b.onclick=()=>{terapkanTema(b.dataset.tema);if(!$('kartuUang').hidden)renderKartu()});
 document.addEventListener('input',tampil);
 
 $('sBuat').onclick=async()=>{
@@ -430,17 +440,22 @@ function seri7(a){
   }
   return out;
 }
+const TEMA_WARNA={biru:['#4f46e5','#0ea5e9','#4338ca','#312e81','#eef2ff'],hijau:['#059669','#10b981','#047857','#065f46','#ecfdf5'],ungu:['#7c3aed','#a855f7','#6d28d9','#5b21b6','#f5f3ff'],oranye:['#ea580c','#f59e0b','#c2410c','#7c2d12','#fff7ed']};
+const temaWarna=()=>TEMA_WARNA[(document.body.dataset||{}).tema]||TEMA_WARNA.biru;
+function temaAktif(){try{const t=localStorage.getItem('tema');return TEMA_WARNA[t]?t:'biru'}catch(e){return 'biru'}}
+function terapkanTema(t){t=TEMA_WARNA[t]?t:'biru';document.body.dataset.tema=t;try{localStorage.setItem('tema',t)}catch(e){}const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=temaWarna()[0];const g=$('temaGrid');if(g)g.querySelectorAll('.temaBtn').forEach(b=>b.classList.toggle('aktif',b.dataset.tema===t))}
 function svgGrafik(s){
+  const [c1,c2,cT,cH]=temaWarna();
   const W=340,H=160,dasar=126,maks=Math.max(...s.map(x=>x.rp),1),bw=30,celah=(W-bw*7)/8,tinggi=96;
   let bar='',lbl='',grid='';
   for(const f of [0.25,0.5,0.75]){const y=dasar-tinggi*f;grid+='<line x1="8" y1="'+y.toFixed(1)+'" x2="'+(W-8)+'" y2="'+y.toFixed(1)+'" stroke="#eef2ff" stroke-width="1"/>';}
   s.forEach((x,i)=>{
     const h=Math.max(x.rp>0?6:0,x.rp/maks*tinggi),px=celah+i*(bw+celah),py=dasar-h,hariIni=i===6;
     bar+='<rect x="'+px.toFixed(1)+'" y="'+py.toFixed(1)+'" width="'+bw+'" height="'+h.toFixed(1)+'" rx="7" fill="url(#gBar)" opacity="'+(hariIni?1:.45)+'"'+(hariIni?' filter="url(#fGlow)"':'')+'/>';
-    if(x.rp>0)lbl+='<text x="'+(px+bw/2).toFixed(1)+'" y="'+(py-5).toFixed(1)+'" text-anchor="middle" font-size="10" font-weight="700" fill="#4338ca">'+shortRp(x.rp)+'</text>';
-    lbl+='<text x="'+(px+bw/2).toFixed(1)+'" y="144" text-anchor="middle" font-size="11" font-weight="'+(hariIni?700:400)+'" fill="'+(hariIni?'#312e81':'#64748b')+'">'+NAMA_HARI[x.d.getDay()]+'</text>';
+    if(x.rp>0)lbl+='<text x="'+(px+bw/2).toFixed(1)+'" y="'+(py-5).toFixed(1)+'" text-anchor="middle" font-size="10" font-weight="700" fill="'+cT+'">'+shortRp(x.rp)+'</text>';
+    lbl+='<text x="'+(px+bw/2).toFixed(1)+'" y="144" text-anchor="middle" font-size="11" font-weight="'+(hariIni?700:400)+'" fill="'+(hariIni?cH:'#64748b')+'">'+NAMA_HARI[x.d.getDay()]+'</text>';
   });
-  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;display:block"><defs><linearGradient id="gBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient><filter id="fGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+grid+'<line x1="8" y1="'+dasar+'" x2="'+(W-8)+'" y2="'+dasar+'" stroke="#e2e8f0" stroke-width="1.5"/>'+bar+lbl+'</svg>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;display:block"><defs><linearGradient id="gBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></linearGradient><filter id="fGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+grid+'<line x1="8" y1="'+dasar+'" x2="'+(W-8)+'" y2="'+dasar+'" stroke="#e2e8f0" stroke-width="1.5"/>'+bar+lbl+'</svg>';
 }
 function renderKartu(){
   const a=muatLog(),kel=muatKel(),hari=new Date().toDateString();
@@ -717,6 +732,7 @@ $('bayarCetak').onclick=async()=>{
   }
 };
 if(navigator.bluetooth)sambung(false).catch(()=>{});
+terapkanTema(temaAktif());
 layar();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script><script>
@@ -724,7 +740,8 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 const GCSS="*{box-sizing:border-box}.struk{background:#fff;max-width:330px;margin:14px auto 22px;padding:20px 18px 24px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45;color:#1e293b;border-top:6px solid #4f46e5;border-radius:10px 10px 0 0;box-shadow:0 6px 18px #1e293b22;position:relative}.struk::after{content:'';position:absolute;left:0;right:0;bottom:-10px;height:10px;background:linear-gradient(135deg,#fff 50%,transparent 50%) 0 0/14px 10px,linear-gradient(225deg,#fff 50%,transparent 50%) 0 0/14px 10px;filter:drop-shadow(0 3px 2px #1e293b18)}.struk .c{text-align:center}.struk .b{font-weight:700}.struk .jd{font-size:19px;font-weight:800;letter-spacing:.6px;color:#312e81;margin-bottom:2px}.struk .r{display:flex;justify-content:space-between;gap:10px;padding:2px 0}.struk .r span:last-child{text-align:right;font-weight:600}.struk .g{border-top:1.5px dashed #cbd5e1;margin:10px 0}.struk .g2{border-top:3px double #94a3b8}.struk .tot{font-size:20px;font-weight:800;padding:9px 10px;margin:2px -6px;background:linear-gradient(135deg,#eef2ff,#e0f2fe);border-radius:10px;color:#312e81}.struk .lunas{display:table;margin:12px auto 4px;border:2.5px solid #15803d;color:#15803d;font-weight:800;letter-spacing:3px;padding:3px 16px;border-radius:8px;transform:rotate(-4deg)}.struk.pesan{text-align:center;color:#64748b;font-family:inherit;font-size:13px;border-top-color:#cbd5e1;border-radius:10px;box-shadow:none;border:1.5px dashed #cbd5e1;margin-bottom:0}.struk.pesan::after{display:none}";
 let lastG=null;
 async function gambarStruk(x){const el=document.createElement('div');pasang(el,null,x.dd,x.w);const w=390;
-const html='<div style="width:'+w+'px;box-sizing:border-box;padding:26px 0 42px;background:linear-gradient(160deg,#eef2ff,#e0f2fe);font-family:system-ui,sans-serif"><style>'+GCSS+'</style>'+el.outerHTML+'</div>';
+const gcssTema=()=>{const [c1,,cT,cH,cL]=temaWarna();return GCSS.replaceAll('#4f46e5',c1).replaceAll('#312e81',cH).replaceAll('#eef2ff',cL).replaceAll('#e0f2fe',cL)};
+const html='<div style="width:'+w+'px;box-sizing:border-box;padding:26px 0 42px;background:'+temaWarna()[4]+';font-family:system-ui,sans-serif"><style>'+gcssTema()+'</style>'+el.outerHTML+'</div>';
 const fr=document.createElement('iframe');fr.style.cssText='position:fixed;left:-9999px;top:0;width:'+w+'px;height:10px;border:0';document.body.appendChild(fr);
 try{const d=fr.contentDocument;d.open();d.write('<!DOCTYPE html><html><body style="margin:0">'+html+'</body></html>');d.close();await new Promise(r=>setTimeout(r,120));
 const ht=Math.ceil(d.body.scrollHeight),xml=new XMLSerializer().serializeToString(d.body.firstElementChild);
@@ -740,7 +757,7 @@ $('gbrAkhir').onclick=()=>bagikanGambar(lastG);
 $('gbr').onclick=()=>bagikanGambar(trx?{dd:trx.dd,w:trx.w}:lastG);
 </script><script>
 /* ===== Sinkron online Supabase (offline-first) ===== */
-const SYK='syncCfg',SYM='syncMeta',SYF=['nama','alamat','produk','harga'];
+const SYK='syncCfg',SYM='syncMeta',SYF=['nama','alamat','produk','harga','tema'];
 const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const syRnd=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');
