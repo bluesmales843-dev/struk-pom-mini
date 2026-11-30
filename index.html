@@ -144,6 +144,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <label>Cara isi<select id="mode"><option value="rp">Nominal (Rp)</option><option value="l">Liter</option></select></label>
 <label>Jumlah<input id="jumlah" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label>
 <div class="cepat" id="cepat"><button type="button" data-n="10000">10rb</button><button type="button" data-n="20000">20rb</button><button type="button" data-n="30000">30rb</button><button type="button" data-n="50000">50rb</button></div>
+<label>Plat nomor kendaraan (opsional)<input id="plat" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="contoh: B 1234 ABC"></label>
 </section>
 <p class="info" id="info"></p><button type="button" id="gbrAkhir" class="sek" hidden>🖼️ Bagikan gambar struk terakhir</button>
 <section><h2>Pratinjau struk</h2><div class="struk pesan" id="lihat"></div></section>
@@ -188,7 +189,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <button type="button" id="cari" class="sek">🔍 Cari printer</button>
 <p class="catatan">Nyalakan printer dan Bluetooth HP, lalu ketuk Cari printer dan pilih printer Anda dari daftar. Pilihan diingat untuk cetak berikutnya.</p>
 </section>
-<p class="catatan" style="text-align:center">Versi aplikasi v1.10</p>
+<p class="catatan" style="text-align:center">Versi aplikasi v1.11</p>
 </div>
 
 <div id="vStok" hidden>
@@ -243,6 +244,7 @@ function barisStruk(d,waktu){
   if(d.kasir)R.push({k:'r',a:'Kasir',b:bersih(d.kasir)});
   R.push({k:'g',ch:'-'});
   R.push({k:'r',a:'Produk',b:bersih(d.produk)});
+  if(d.plat&&bersih(d.plat))R.push({k:'r',a:'Plat nomor',b:bersih(d.plat).toUpperCase()});
   R.push({k:'r',a:'Harga/L',b:rupiah(d.harga)});
   R.push({k:'r',a:'Liter',b:lit(h.liter)+' L'});
   R.push({k:'g',ch:'='});
@@ -287,7 +289,7 @@ function pasang(el,pesan,d,w){
   }
 }
 let me=null;
-const data=()=>({nama:$('nama').value,alamat:$('alamat').value,produk:$('produk').value,mode:$('mode').value,harga:+$('harga').value,jumlah:+$('jumlah').value,kasir:me?me.nama:''});
+const data=()=>({nama:$('nama').value,alamat:$('alamat').value,produk:$('produk').value,mode:$('mode').value,harga:+$('harga').value,jumlah:+$('jumlah').value,plat:bersih($('plat').value).toUpperCase(),kasir:me?me.nama:''});
 const waktu=()=>new Date().toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'});
 const resmi=d=>/pertamina|spbu/i.test(d.nama+d.alamat);
 const pemilik=()=>!!me&&me.role==='pemilik';
@@ -506,7 +508,7 @@ const LOG='stokLog';
 const muatLog=()=>{try{const a=JSON.parse(localStorage.getItem(LOG)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
 const simpanLog=a=>{try{localStorage.setItem(LOG,JSON.stringify(a))}catch(e){alert('Gagal menyimpan data stok.')}window.syncSoon&&syncSoon()};
 function catat(j,l,rp,k,ex){const a=muatLog();a.push({t:Date.now(),j,l:Math.round(l*100)/100,rp:Math.round(rp||0),k:k?1:0,...(ex||{})});simpanLog(a)}
-function catatKeluar(d){const h=hitung(d.mode,d.harga,d.jumlah);if(h)catat('out',h.liter,h.total,0,{m:d.metode||'',by:Math.round(d.bayar||0),u:d.kasir||''})}
+function catatKeluar(d){const h=hitung(d.mode,d.harga,d.jumlah);if(h)catat('out',h.liter,h.total,0,{m:d.metode||'',by:Math.round(d.bayar||0),u:d.kasir||'',s:{n:d.nama,a:d.alamat,p:d.produk,h:d.harga,mo:d.mode,j:d.jumlah,pl:d.plat||''}})}
 const hitungStok=a=>a.reduce((s,x)=>s+(x.j==='in'?x.l:-x.l),0);
 function renderStok(){
   renderKel();renderStruk();
@@ -607,10 +609,11 @@ function renderStruk(){
   const fmt=t=>new Date(t).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'});
   for(const x of a){
     const r=document.createElement('div');r.className='baris';
-    const sp=document.createElement('span');sp.textContent=fmt(x.t)+' • '+(x.u||'-')+' • '+rupiah(x.rp);
+    const pl=x.s&&x.s.pl?(' • '+x.s.pl):'';
+    const sp=document.createElement('span');sp.textContent=fmt(x.t)+' • '+(x.u||'-')+' • '+rupiah(x.rp)+pl;
     const b=document.createElement('button');b.type='button';b.className='kecil';b.textContent='🖼️ Lihat';
     b.onclick=()=>{const s=x.s||{n:localStorage.getItem('nama')||'',a:localStorage.getItem('alamat')||'',p:localStorage.getItem('produk')||'Bensin',h:+localStorage.getItem('harga'),mo:'rp',j:x.rp};
-      lihatStruk({dd:{nama:s.n,alamat:s.a,produk:s.p,harga:s.h,mode:s.mo,jumlah:s.j,kasir:x.u||'',metode:x.m||'',bayar:x.by||x.rp},w:fmt(x.t)})};
+      lihatStruk({dd:{nama:s.n,alamat:s.a,produk:s.p,harga:s.h,mode:s.mo,jumlah:s.j,plat:s.pl||'',kasir:x.u||'',metode:x.m||'',bayar:x.by||x.rp},w:fmt(x.t)})};
     const h=document.createElement('button');h.type='button';h.className='kecil';h.textContent='✕';h.setAttribute('aria-label','Hapus struk');
     h.onclick=()=>{if(!confirm('Hapus struk ini ('+fmt(x.t)+', '+rupiah(x.rp)+')?\nUang masuk berkurang dan stok bensin bertambah kembali.'))return;
       const sama=y=>x.id?y.id===x.id:(y.t===x.t&&y.rp===x.rp&&y.j===x.j);simpanLog(muatLog().filter(y=>!sama(y)));renderStok()};
@@ -720,7 +723,7 @@ $('bayarCetak').onclick=async()=>{
   const {dd,h,t,w:W0}=trx;
   const selesai=pesan=>{
     const kb=dd.bayar-h.total;
-    lastG={dd,w:W0};$('gbrAkhir').hidden=false;$('gbr').hidden=true;trx=null;$('jumlah').value='';location.hash='#trx';layar();
+    lastG={dd,w:W0};$('gbrAkhir').hidden=false;$('gbr').hidden=true;trx=null;$('jumlah').value='';$('plat').value='';location.hash='#trx';layar();
     info(pesan+(dd.metode==='Tunai'&&kb>0?' • Kembalian '+rupiah(kb):''));
   };
   try{await kirim(t);selesai('Struk dicetak')}

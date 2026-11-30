@@ -94,6 +94,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <select id="mode" hidden><option value="rp">Nominal (Rp)</option><option value="l">Liter</option></select>
 <label><span id="lblJ">Berapa rupiah?</span><input id="jumlah" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label>
 <div class="cepat" id="cepat"><button type="button" data-n="10000">10rb</button><button type="button" data-n="20000">20rb</button><button type="button" data-n="30000">30rb</button><button type="button" data-n="50000">50rb</button></div>
+<label>Plat nomor kendaraan (opsional)<input id="plat" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="contoh: B 1234 ABC"></label>
 </section>
 <p class="info" id="info"></p><button type="button" id="gbrAkhir" class="sek" hidden>🖼️ Bagikan gambar struk terakhir</button>
 <section><h2>Pratinjau struk</h2><div class="struk pesan" id="lihat"></div></section>
@@ -101,7 +102,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <p class="catatan" id="statusPr">Belum terhubung.</p>
 <button type="button" id="cari" class="sek">🔍 Cari printer</button></section>
 <section><h2>Sinkron online</h2><p class="catatan" id="syStat"></p><button type="button" id="sySekarang" class="sek">🔄 Sinkron sekarang</button><button type="button" id="syPutus" class="sek" hidden>🔁 Ganti / putuskan kode sambung (PIN pemilik)</button><div id="syFormK" hidden><p class="catatan">Tempel kode sambung dari HP pemilik (Pengaturan → Sinkron online).</p><label>Kode sambung<textarea id="syJ2" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;padding:13px;font-size:14px;margin-top:5px;border:1.5px solid #e2e8f0;border-radius:12px;background:#f8fafc"></textarea></label><button type="button" id="syTempel2" class="sek">📋 Tempel dari salinan</button><button type="button" id="syGabung2" class="sek">🔗 Sambungkan</button><p class="galat" id="syJGalat2"></p></div></section>
-<p class="catatan" style="text-align:center">Versi aplikasi v1.3</p>
+<p class="catatan" style="text-align:center">Versi aplikasi v1.4</p>
 </div>
 
 <div id="vBayar" hidden>
@@ -144,6 +145,7 @@ function barisStruk(d,waktu){
   if(d.kasir)R.push({k:'r',a:'Kasir',b:bersih(d.kasir)});
   R.push({k:'g',ch:'-'});
   R.push({k:'r',a:'Produk',b:bersih(d.produk)});
+  if(d.plat&&bersih(d.plat))R.push({k:'r',a:'Plat nomor',b:bersih(d.plat).toUpperCase()});
   R.push({k:'r',a:'Harga/L',b:rupiah(d.harga)});
   R.push({k:'r',a:'Liter',b:lit(h.liter)+' L'});
   R.push({k:'g',ch:'='});
@@ -190,7 +192,7 @@ function pasang(el,pesan,d,w){
 // Pengaturan usaha dibaca langsung dari data pemilik (satu alamat/origin yang sama)
 const ambil=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
 let me=null;
-const data=()=>({nama:ambil('nama'),alamat:ambil('alamat'),produk:ambil('produk')||'Bensin',mode:$('mode').value,harga:+ambil('harga'),jumlah:+$('jumlah').value,kasir:me?me.nama:''});
+const data=()=>({nama:ambil('nama'),alamat:ambil('alamat'),produk:ambil('produk')||'Bensin',mode:$('mode').value,harga:+ambil('harga'),jumlah:+$('jumlah').value,plat:bersih($('plat').value).toUpperCase(),kasir:me?me.nama:''});
 const waktu=()=>new Date().toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'});
 const resmi=d=>/pertamina|spbu/i.test(d.nama+d.alamat);
 const usahaOk=d=>!!bersih(d.nama)&&d.harga>0&&!resmi(d);
@@ -282,7 +284,7 @@ const LOG='stokLog';
 const muatLog=()=>{try{const a=JSON.parse(localStorage.getItem(LOG)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
 const simpanLog=a=>{try{localStorage.setItem(LOG,JSON.stringify(a))}catch(e){alert('Gagal menyimpan data stok.')}window.syncSoon&&syncSoon()};
 function catat(j,l,rp,k,ex){const a=muatLog();a.push({t:Date.now(),j,l:Math.round(l*100)/100,rp:Math.round(rp||0),k:k?1:0,...(ex||{})});simpanLog(a)}
-function catatKeluar(d){const h=hitung(d.mode,d.harga,d.jumlah);if(h)catat('out',h.liter,h.total,0,{m:d.metode||'',by:Math.round(d.bayar||0),u:d.kasir||'',s:{n:d.nama,a:d.alamat,p:d.produk,h:d.harga,mo:d.mode,j:d.jumlah}})}
+function catatKeluar(d){const h=hitung(d.mode,d.harga,d.jumlah);if(h)catat('out',h.liter,h.total,0,{m:d.metode||'',by:Math.round(d.bayar||0),u:d.kasir||'',s:{n:d.nama,a:d.alamat,p:d.produk,h:d.harga,mo:d.mode,j:d.jumlah,pl:d.plat||''}})}
 
 function tampilBayar(){
   const d=data(),h=hitung(d.mode,d.harga,d.jumlah);if(!h)return;
@@ -369,7 +371,7 @@ function selesaiTrx(pesan){
   if(!trx)return;
   const {dd,h,w}=trx,kb=dd.bayar-h.total;
   lastG={dd,w};$('gbrAkhir').hidden=false;$('gbr').hidden=true;
-  trx=null;$('jumlah').value='';location.hash='';layar();
+  trx=null;$('jumlah').value='';$('plat').value='';location.hash='';layar();
   info(pesan+(dd.metode==='Tunai'&&kb>0?' • Kembalian '+rupiah(kb):''));
 }
 $('lewati').onclick=()=>{if(!buatTrx())return;$('bGalat').textContent='';selesaiTrx('Transaksi tersimpan tanpa cetak')};
