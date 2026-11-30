@@ -10,7 +10,7 @@ header{position:relative;background:linear-gradient(135deg,#4f46e5,#0ea5e9);colo
 header h1{margin:0;font-size:24px}header p{margin:6px 0 0;opacity:.9;font-size:14px}
 .ikon{position:absolute;top:16px;width:42px;height:42px;background:#ffffff33;color:#fff;font-size:20px;line-height:1;padding:0}
 #back{left:16px}
-main{max-width:440px;margin:-36px auto 0;padding:0 16px 140px}
+main{max-width:440px;margin:-36px auto 0;padding:0 16px 150px}
 section{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 6px 20px #1e293b14}
 h2{font-size:15px;margin:0}
 .ringkas{margin:6px 0 0;font-size:12px;color:#64748b}
@@ -26,7 +26,8 @@ button:active{transform:scale(.97)}
 pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 8px;font-size:12px;width:fit-content;min-width:34ch;max-width:100%;margin:12px auto 0;overflow:auto}
 .bawah{position:fixed;bottom:0;left:0;right:0;padding:12px 16px;background:#ffffffee;border-top:1px solid #e2e8f0}
 .tabBawah{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:408px;margin:0 auto 10px}
-.tabBawah button{padding:10px 2px;font-size:12px;line-height:1.25;font-weight:700;color:#64748b;background:#f1f5f9;border:1.5px solid #e2e8f0;border-radius:12px}
+.tabBawah button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:9px 2px 8px;font-size:11px;line-height:1.2;font-weight:700;color:#64748b;background:#f1f5f9;border:1.5px solid #e2e8f0;border-radius:12px}
+.tabBawah .ikonTab{font-size:17px;line-height:1}
 .tabBawah button.on{color:#fff;background:linear-gradient(135deg,#4f46e5,#0ea5e9);border-color:transparent;box-shadow:0 6px 16px #4f46e544}
 #cetak,#simpan,#bayarCetak,.utama{display:block;width:100%;max-width:408px;margin:auto;padding:16px;font-size:18px;color:#fff;background:linear-gradient(135deg,#4f46e5,#0ea5e9)}
 .utama{margin-top:14px}
@@ -174,7 +175,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <button type="button" id="cari" class="sek">🔍 Cari printer</button>
 <p class="catatan">Nyalakan printer dan Bluetooth HP, lalu ketuk Cari printer dan pilih printer Anda dari daftar. Pilihan diingat untuk cetak berikutnya.</p>
 </section>
-<p class="catatan" style="text-align:center">Versi aplikasi v1.4</p>
+<p class="catatan" style="text-align:center">Versi aplikasi v1.5</p>
 </div>
 
 <div id="vStok" hidden>
@@ -207,7 +208,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <button type="button" id="pvWa" class="sek" style="margin:0">💬 Bagikan ke WhatsApp</button>
 <button type="button" id="pvCetak" class="sek" style="margin:0">🖨️ Cetak struk</button>
 <button type="button" id="pvTutup" class="tutup">Tutup</button></div><p class="info" id="pvInfo" style="color:#fff;margin-top:10px;text-align:center"></p></div></div>
-<div class="bawah"><div class="tabBawah" id="tabBawah" hidden><button type="button" id="tabDashBtn" class="on">📊 Dashboard</button><button type="button" id="tabTrxBtn">⛽ Transaksi</button><button type="button" id="tabStokBtn">📦 Stok & Keuangan</button><button type="button" id="tabSetBtn">⚙️ Pengaturan</button></div><button id="cetak" hidden>💳 Bayar</button><button id="bayarCetak" hidden>🖨️ Bayar dan cetak struk</button><button id="simpan" hidden>💾 Simpan</button></div>
+<div class="bawah"><div class="tabBawah" id="tabBawah" hidden><button type="button" id="tabDashBtn" class="on"><span class="ikonTab">📊</span><span>Dashboard</span></button><button type="button" id="tabTrxBtn"><span class="ikonTab">⛽</span><span>Transaksi</span></button><button type="button" id="tabStokBtn"><span class="ikonTab">📦</span><span>Stok</span></button><button type="button" id="tabSetBtn"><span class="ikonTab">⚙️</span><span>Pengaturan</span></button></div><button id="cetak" hidden>💳 Bayar</button><button id="bayarCetak" hidden>🖨️ Bayar dan cetak struk</button><button id="simpan" hidden>💾 Simpan</button></div>
 <script>
 const W=32, $=id=>document.getElementById(id);
 const rupiah=n=>'Rp'+Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
