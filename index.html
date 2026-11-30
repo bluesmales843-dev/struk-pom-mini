@@ -189,7 +189,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <button type="button" id="cari" class="sek">🔍 Cari printer</button>
 <p class="catatan">Nyalakan printer dan Bluetooth HP, lalu ketuk Cari printer dan pilih printer Anda dari daftar. Pilihan diingat untuk cetak berikutnya.</p>
 </section>
-<p class="catatan" style="text-align:center">Versi aplikasi v1.11</p>
+<p class="catatan" style="text-align:center">Versi aplikasi v1.12</p>
 </div>
 
 <div id="vStok" hidden>
@@ -657,6 +657,13 @@ let pr=null,kar=null;
 const status=t=>{$('statusPr').textContent=t};
 async function cariKar(dev){
   const g=dev.gatt.connected?dev.gatt:await dev.gatt.connect();
+  for(const uuid of SVC){
+    try{
+      const sv=await g.getPrimaryService(uuid);
+      for(const c of await sv.getCharacteristics())
+        if(c.properties.write||c.properties.writeWithoutResponse)return c;
+    }catch(e){}
+  }
   for(const sv of await g.getPrimaryServices())
     for(const c of await sv.getCharacteristics())
       if(c.properties.write||c.properties.writeWithoutResponse)return c;
@@ -674,7 +681,7 @@ async function sambung(pilih){
     pr.addEventListener('gattserverdisconnected',()=>{kar=null;status('Terputus. Akan tersambung lagi saat cetak.')});
     try{localStorage.setItem('printerNama',pr.name||'')}catch(e){}
   }
-  if(!kar||!pr.gatt.connected)kar=await cariKar(pr);
+  if(!kar||!pr.gatt.connected){status('Menyambung ke '+(pr.name||'printer')+'...');kar=await cariKar(pr)}
   status('Terhubung: '+(pr.name||'printer'));
   return kar;
 }
@@ -693,9 +700,9 @@ function lewatRawBT(t){
   document.body.appendChild(a);a.click();a.remove();
 }
 $('cari').onclick=async()=>{
-  status('Mencari printer...');
+  status('Mencari printer... pilih printer dari daftar yang muncul.');
   try{pr=null;kar=null;await sambung(true)}
-  catch(e){status(e.name==='NotFoundError'?'Tidak ada printer dipilih.':'Gagal: '+e.message)}
+  catch(e){status(e.name==='NotFoundError'?'Tidak ada printer dipilih.':e.name==='NetworkError'?'Gagal tersambung. Pastikan printer menyala dan tidak terhubung ke HP lain, lalu coba lagi.':'Gagal: '+e.message)}
 };
 function info(t){$('info').textContent=t;setTimeout(()=>{$('info').textContent=''},6000)}
 $('cetak').onclick=()=>{

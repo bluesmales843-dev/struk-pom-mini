@@ -102,7 +102,7 @@ pre{background:#fffdf7;border:1px dashed #cbd5e1;border-radius:6px;padding:14px 
 <p class="catatan" id="statusPr">Belum terhubung.</p>
 <button type="button" id="cari" class="sek">🔍 Cari printer</button></section>
 <section><h2>Sinkron online</h2><p class="catatan" id="syStat"></p><button type="button" id="sySekarang" class="sek">🔄 Sinkron sekarang</button><button type="button" id="syPutus" class="sek" hidden>🔁 Ganti / putuskan kode sambung (PIN pemilik)</button><div id="syFormK" hidden><p class="catatan">Tempel kode sambung dari HP pemilik (Pengaturan → Sinkron online).</p><label>Kode sambung<textarea id="syJ2" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;padding:13px;font-size:14px;margin-top:5px;border:1.5px solid #e2e8f0;border-radius:12px;background:#f8fafc"></textarea></label><button type="button" id="syTempel2" class="sek">📋 Tempel dari salinan</button><button type="button" id="syGabung2" class="sek">🔗 Sambungkan</button><p class="galat" id="syJGalat2"></p></div></section>
-<p class="catatan" style="text-align:center">Versi aplikasi v1.4</p>
+<p class="catatan" style="text-align:center">Versi aplikasi v1.5</p>
 </div>
 
 <div id="vBayar" hidden>
@@ -308,6 +308,13 @@ let pr=null,kar=null;
 const status=t=>{$('statusPr').textContent=t};
 async function cariKar(dev){
   const g=dev.gatt.connected?dev.gatt:await dev.gatt.connect();
+  for(const uuid of SVC){
+    try{
+      const sv=await g.getPrimaryService(uuid);
+      for(const c of await sv.getCharacteristics())
+        if(c.properties.write||c.properties.writeWithoutResponse)return c;
+    }catch(e){}
+  }
   for(const sv of await g.getPrimaryServices())
     for(const c of await sv.getCharacteristics())
       if(c.properties.write||c.properties.writeWithoutResponse)return c;
@@ -325,7 +332,7 @@ async function sambung(pilih){
     pr.addEventListener('gattserverdisconnected',()=>{kar=null;status('Terputus. Akan tersambung lagi saat cetak.')});
     try{localStorage.setItem('printerNama',pr.name||'')}catch(e){}
   }
-  if(!kar||!pr.gatt.connected)kar=await cariKar(pr);
+  if(!kar||!pr.gatt.connected){status('Menyambung ke '+(pr.name||'printer')+'...');kar=await cariKar(pr)}
   status('Terhubung: '+(pr.name||'printer'));
   return kar;
 }
@@ -344,9 +351,9 @@ function lewatRawBT(t){
   document.body.appendChild(a);a.click();a.remove();
 }
 $('cari').onclick=async()=>{
-  status('Mencari printer...');
+  status('Mencari printer... pilih printer dari daftar yang muncul.');
   try{pr=null;kar=null;await sambung(true)}
-  catch(e){status(e.name==='NotFoundError'?'Tidak ada printer dipilih.':'Gagal: '+e.message)}
+  catch(e){status(e.name==='NotFoundError'?'Tidak ada printer dipilih.':e.name==='NetworkError'?'Gagal tersambung. Pastikan printer menyala dan tidak terhubung ke HP lain, lalu coba lagi.':'Gagal: '+e.message)}
 };
 function info(t){$('info').textContent='✅ '+t;window.scrollTo(0,0);setTimeout(()=>{$('info').textContent=''},8000)}
 let trx=null;
